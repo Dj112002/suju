@@ -31,6 +31,13 @@ password-reset email that goes out through your own Gmail.
 - `SuJu.app` contains the backend: open it and the cat appears and the dashboard starts. Quit
   it and both stop. The menu-bar menu has **Open dashboard** and **Open at login**.
 
+## Download
+
+**[Download SuJu for Mac (latest release)](https://github.com/Dj112002/suju/releases/latest)**:
+`SuJu-mac-arm64.zip`, for Macs with Apple silicon (M1 or newer). Unzip it and move `SuJu.app` to
+Applications. It isn't code-signed, so the first time macOS blocks it: open **System Settings →
+Privacy & Security** and click **Open Anyway**. Your data stays on your Mac (`~/.suju/`).
+
 ## Run it
 
 **The packaged app** (after building it, see below):
