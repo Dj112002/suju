@@ -1,10 +1,6 @@
 /**
- * COPIED UNCHANGED from mobile/src/brain/time.ts (the phone app), 2026-12-12.
- * If you fix a bug here, fix it there too.
- */
-/**
  * Small, pure time helpers for the message brain.
- * Everything works in the phone's LOCAL time and takes the time as an
+ * Everything works in the computer's LOCAL time and takes the time as an
  * argument (ms timestamp), so tests can use fixed dates.
  */
 

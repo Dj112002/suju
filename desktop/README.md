@@ -167,8 +167,7 @@ desktop/
 └── tests/             vitest unit tests
 ```
 
-Brain code first written for the old phone app (removed 2026-12-18; see git tag `with-phone`)
-is marked at the top of each file.
+The brain (`src/shared/brain/`) is pure TypeScript (no Electron, no DOM), so it is fully unit-tested.
 
 **Settings file:** `~/Library/Application Support/SuJu/settings.json` (delete it to reset SuJu).
 

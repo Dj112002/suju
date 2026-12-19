@@ -22,13 +22,11 @@ from app.db.models_web import Setting
 # 8 hex digits, alpha first (e.g. "FFA7B4CB"), same format as coats.yaml and Rive.
 Argb = Annotated[str, StringConstraints(pattern=r"^[0-9A-Fa-f]{8}$", to_upper=True)]
 
-# Message categories from section 4.7. "reminders" is opt-in, the rest start on.
+# Message categories from section 4.7 (the ones the desktop pet uses). "reminders" is
+# opt-in, the rest start on. The phone app's battery topics (charging, fully_charged,
+# unplugged, low_battery) were removed with it; saved values for them are ignored.
 MessageCategory = Literal[
     "greeting",
-    "charging",
-    "fully_charged",
-    "unplugged",
-    "low_battery",
     "time_of_day",
     "reminders",
     "idle",
@@ -37,10 +35,6 @@ MessageCategory = Literal[
 ]
 DEFAULT_CATEGORIES: dict[str, bool] = {
     "greeting": True,
-    "charging": True,
-    "fully_charged": True,
-    "unplugged": True,
-    "low_battery": True,
     "time_of_day": True,
     "reminders": False,
     "idle": True,
@@ -154,6 +148,9 @@ def load_pet_settings(db: Session, presets: Presets) -> PetSettings:
     values: dict[str, object] = {"coat": presets.defaults.coat, "eyes": presets.defaults.eyes}
     for row in db.scalars(select(Setting).where(Setting.key.in_(PetSettings.model_fields))):
         values[row.key] = row.value
+    cats = values.get("message_categories")
+    if isinstance(cats, dict):  # drop retired topics (e.g. the phone's battery lines)
+        values["message_categories"] = {k: v for k, v in cats.items() if k in DEFAULT_CATEGORIES}
     try:
         settings = PetSettings.model_validate(values)
     except ValidationError:

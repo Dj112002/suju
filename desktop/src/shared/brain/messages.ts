@@ -1,10 +1,9 @@
 /**
  * The desktop message brain: decides SuJu's mood and what (if anything) she says.
  *
- * Adapted from mobile/src/brain/messages.ts. Same design (pure, a closure keeps
- * the memory, "candidates" sorted by importance, cooldowns), but the triggers
- * are spending and budget events (Architecture §4.3, §4.7) instead of the
- * phone battery.
+ * Pure (a closure keeps the memory), "candidates" sorted by importance, with
+ * cooldowns. The triggers are time, idleness, and spending and budget events
+ * (Architecture §4.3, §4.7).
  *
  * Usage:
  *   const brain = createDesktopBrain();
@@ -121,7 +120,7 @@ const BAND_ORDER: Record<Band, number> = { unknown: -1, ok: 0, under40: 1, under
 
 // ───────────────────────────── Helpers ─────────────────────────────
 
-/** Bubble time grows with text length: 3 to 6 seconds (same as the phone). */
+/** Bubble time grows with text length: 3 to 6 seconds. */
 export function bubbleDuration(text: string): number {
   return Math.min(6000, Math.max(3000, 2500 + 60 * text.length));
 }

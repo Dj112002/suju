@@ -1,6 +1,0 @@
-iOS icon: icon.png (opaque, no alpha channel)
-Android adaptiveIcon.backgroundColor: #0B0D14
-Android adaptiveIcon.backgroundImage: none (solid colour only)
-Splash backgroundColor: #0B0D14  (app background navy)
-Splash image: splash-icon.png (transparent), suggested imageWidth 200
-Monochrome: adaptive-monochrome.png (white silhouette on transparent; Android tints it)

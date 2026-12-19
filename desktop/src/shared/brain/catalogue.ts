@@ -1,9 +1,8 @@
 /**
  * Everything SuJu says on the desktop (Architecture.md §4.7).
  *
- * Adapted from mobile/src/brain/catalogue.ts: the greeting, time-of-day,
- * reminder and idle lines are the same as on the phone; the battery lines are
- * replaced by the developer-mode "spend" and "budget" lines.
+ * Greeting, time-of-day, reminder and idle lines work in both modes; the
+ * "spend" and "budget" lines are Developer mode only.
  *
  * Placeholders inside `text` (filled by fillLine):
  *   {cost}   → price of one prompt, e.g. "$0.84"
@@ -95,8 +94,7 @@ export const CATALOGUE: Record<MessageCategory, CatalogueLine[]> = {
 };
 
 /**
- * Lines used when the user clicks SuJu. Like on the phone, there is no "click"
- * category: money lines borrow 'spend', the fun lines borrow 'greeting'.
+ * Lines used when the user clicks SuJu. There is no "click" category: money lines borrow 'spend', the fun lines borrow 'greeting'.
  */
 export const CLICK_LINES = {
   money: [

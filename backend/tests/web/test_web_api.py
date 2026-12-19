@@ -313,3 +313,19 @@ def test_optional_routers(monkeypatch, settings, web_settings):
         r = c.post("/api/auth/setup", json={"username": "u", "password": "long-enough"})
         assert r.status_code == 201
         assert c.get("/api/fake").json() == {"fake": True}
+
+
+def test_old_battery_topics_are_dropped_but_your_choices_kept(auth_client):
+    """Settings saved before the phone app was removed still load (its battery topics go)."""
+    from app.db.models_web import Setting
+
+    saved = {"greeting": False, "charging": True, "low_battery": False, "spend": False}
+    with state(auth_client).session_factory() as db:
+        db.add(Setting(key="message_categories", value=saved))
+        db.commit()
+    cats = auth_client.get("/api/settings").json()["message_categories"]
+    assert "charging" not in cats and "low_battery" not in cats
+    assert cats["greeting"] is False and cats["spend"] is False  # your choices kept
+    assert cats["idle"] is True  # the rest: defaults
+    r = auth_client.put("/api/settings", json={"message_categories": {"charging": True}})
+    assert r.status_code == 422  # can't be turned on again

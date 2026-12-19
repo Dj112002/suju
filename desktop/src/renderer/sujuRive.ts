@@ -1,7 +1,6 @@
 /**
  * SujuRive: draws SuJu with the Rive web runtime (WebGL2) and pushes our
- * values into her view model. This is the desktop version of the phone's
- * mobile/src/components/SujuPet.tsx, using the same view-model names.
+ * values into her view model (the names in art/suju_rive/suju.rml).
  *
  * Flow:
  *   1. tell Rive to load its WebAssembly from our own files (no internet / CDN)

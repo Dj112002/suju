@@ -1,9 +1,8 @@
 /**
  * SHARED CONTRACT for the SuJu desktop pet.
  *
- * Adapted from mobile/src/brain/types.ts (the phone app). The Rive names and the
- * artboard geometry are copied unchanged; the parts about the phone battery are
- * replaced by desktop ideas (spending, pin mode, the mouse).
+ * The Rive names and the artboard geometry match art/suju_rive/suju.rml; the rest
+ * is desktop ideas (spending, pin mode, the mouse).
  *
  * Every module in src/shared/brain is PURE: no Electron, no DOM, no timers.
  * Time and randomness are passed in, so everything is easy to unit-test.
@@ -58,7 +57,6 @@ export const RIVE_TIMING = {
  * Geometry of the 400×400 Rive artboard, as fractions of the box, so the app
  * can line SuJu up with screen edges. Feet touch y = 0.93; the body is about
  * 0.68 of the box wide; the top of the ears is at about y = 0.18.
- * (Copied from the phone app.)
  */
 export const PET_BOX = {
   groundY: 0.93,

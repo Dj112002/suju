@@ -84,7 +84,7 @@ cd desktop && npm run check       # typecheck + lint + vitest
 |---|---|
 | `backend/` | FastAPI + SQLite: Claude Code log import, pricing (`config/prices.yaml`), credits, budget and moods, dashboard (Jinja + Alpine.js), auth and password reset, local **proxy** for exact API usage, cost **estimator** for plans, **reconciliation** with provider usage APIs, CLI, PyInstaller recipe (`packaging/`). Coat/eye colour presets: `config/coats.yaml` |
 | `desktop/` | Electron + TypeScript desktop pet: Rive runtime + the built `.riv` (`assets/`), pet brain (moods, messages, motion), backend link and settings sync, starting the backend, tray menu, packaging |
-| `art/` | Design sources: SuJu's Rive source (`suju_rive/`), background scenes, early concept sketches, colour preview images, and icon artwork (partly from the cancelled phone app) |
+| `art/` | Design sources: SuJu's Rive source (`suju_rive/`), background scenes, early concept sketches, colour preview images, and the icon design (`suju_icon/`) |
 | `Architecture.md` | The design: data flow, moods, security rules and the decisions log |
 
 More detail: [`backend/README.md`](backend/README.md) and [`desktop/README.md`](desktop/README.md).

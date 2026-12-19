@@ -7,7 +7,6 @@
  *   broke      less than 10 % left
  *   sleepy     no activity for 20 min, or quiet hours (night)
  *
- * The phone decides its mood from the battery instead; the desktop uses money.
  * Everything here is pure (no timers), so it is easy to test.
  */
 import { leftRatio, type SpendSummary } from '../spend';
@@ -37,7 +36,7 @@ export const MOOD_RULES = {
 /**
  * Mood from the budget alone (happy / worried / broke).
  * When the backend already decided a budget mood, use it, so the pet, the
- * dashboard and the phone always agree. Otherwise (demo data) apply §4.3 here.
+ * dashboard always agree. Otherwise (demo data) apply §4.3 here.
  */
 export function budgetMood(summary: SpendSummary | null): Mood {
   if (!summary) return 'happy';

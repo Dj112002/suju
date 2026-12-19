@@ -31,9 +31,9 @@ Who it is for: beginners (simple panel, plain words) and pros (per-model, per-se
 |---|---|---|
 | For | Anyone who just wants a cute companion | People who use Claude / OpenAI APIs and want to watch their spend |
 | Needs | Nothing: no account, no API keys, no computer pairing | The backend on your computer, credits entered |
-| SuJu does | Battery & charging lines, time-of-day greetings, gentle reminders, idle life, peeking, wandering | **Everything in Normal mode** + spend moods, "that prompt cost $0.84", $ / tokens left, estimator |
-| Tap / hover SuJu | Card with battery %, time to full (estimate), today's date | Cost card: $ left per provider, tokens today, burn rate |
-| Mood comes from | Time of day, battery level, how long since you last interacted | Budget (Section 4.3), falling back to Normal rules when idle |
+| SuJu does | Time-of-day greetings, gentle reminders, idle life, peeking, wandering | **Everything in Normal mode** + spend moods, "that prompt cost $0.84", $ / tokens left, estimator |
+| Tap / hover SuJu | Card with today's date and time | Cost card: $ left per provider, tokens today, burn rate |
+| Mood comes from | Time of day, how long since you last interacted | Budget (Section 4.3), falling back to Normal rules when idle |
 
 The choice can be changed any time in Settings. Developer mode is a superset: it never removes Normal-mode features.
 
@@ -252,10 +252,6 @@ Each line has a cooldown so SuJu never chatters. Users can switch categories off
 | Category | Mode | Example lines | Trigger | SuJu does |
 |---|---|---|---|---|
 | Greeting | both | "hi!", "hi? what you doin?", "good morning ☀️", "welcome back!" | app opens, first interaction of the day, you come back after a while | wave |
-| Charging | both | "charging… 63 %", "plugged in, yay!", "about 40 min to full" | charger connected; every +10–20 % | talk |
-| Fully charged | both | "fully charged! 🔋", "100 %, you can unplug me" | level reaches 100 % | hop + sparkles |
-| Unplugged | both | "bye bye charger!", "62 %, see you later" | charger removed | wave, then leaves |
-| Low battery | both | "I'm getting hungry… 15 %", "charge me please 🥺" | ≤ 20 %, ≤ 10 % (not charging) | worried |
 | Time of day | both | "it's late… sleep soon? 🌙", "lunch time!" | clock; quiet hours | sleepy at night |
 | Gentle reminders (opt-in) | both | "drink some water 💧", "stretch break?" | every N minutes of activity | wave |
 | Idle | both | "tap me!", "…", "*yawn*" | nobody touched SuJu for a while | idle life, peeks |
@@ -442,7 +438,7 @@ api_monitor/
 4. Remove the Rive splash watermark later (paid Rive plan) or keep it for now?
 5. ~~Which phone first?~~ → phone app cancelled (2026-12-18).
 6. ~~Build the phone app first?~~ → phone app cancelled (2026-12-18).
-7. Normal mode on the **desktop** too (laptop battery lines, greetings, break reminders)? Recommended: yes, same rules.
+7. ~~Normal mode on the desktop too?~~ → yes (2026-12-19): greetings, time of day, reminders, idle life; no battery lines (they were phone-only and were removed).
 
 ---
 
