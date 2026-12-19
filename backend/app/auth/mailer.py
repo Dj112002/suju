@@ -50,7 +50,7 @@ def valid_address(address: str) -> bool:
 
 
 def mask(address: str) -> str:
-    """'junaid@gmail.com' -> 'j•••@gmail.com' (shown on the logged-out reset page)."""
+    """'you@gmail.com' -> 'y•••@gmail.com' (shown on the logged-out reset page)."""
     name, _, domain = address.partition("@")
     return f"{name[:1]}•••@{domain}"
 
