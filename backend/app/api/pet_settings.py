@@ -120,6 +120,7 @@ class PetSettings(BaseModel):
     )
     pin: Pin = Field(default_factory=Pin)
     wander: bool = True
+    visible: bool = True  # show SuJu on the desktop (the website's Show/Hide switch)
 
 
 class PetSettingsUpdate(BaseModel):
@@ -137,6 +138,7 @@ class PetSettingsUpdate(BaseModel):
     message_categories: dict[MessageCategory, bool] | None = None  # merged, not replaced
     pin: Pin | None = None
     wander: bool | None = None
+    visible: bool | None = None
 
 
 class ResolvedColors(BaseModel):

@@ -4,7 +4,7 @@
  * Every few seconds this asks the backend for GET /api/settings, using the same
  * read-only pet token as the spending data (it can read settings, never change them).
  * What the website decides: mode (normal / developer), coat + eye colours,
- * wandering, speech-bubble topics and quiet hours. What stays desktop-only (tray menu): size, pin, data source.
+ * wandering, speech-bubble topics and quiet hours, and the Show/Hide switch. What stays desktop-only (tray menu): size, pin, data source.
  *
  * If the backend can't be reached, nothing changes; the cat keeps its last settings.
  */
@@ -73,11 +73,16 @@ export function fromWebsite(body: unknown): Partial<DesktopSettings> {
   return patch;
 }
 
+/** The website's "Show SuJu on the desktop" switch (undefined if the answer has none). */
+export function websiteVisible(body: unknown): boolean | undefined {
+  return isRecord(body) && typeof body.visible === 'boolean' ? body.visible : undefined;
+}
+
 export interface WebsiteSyncOptions {
   port: number;
   token: string;
-  /** called with a patch each time the website's settings were read */
-  apply: (patch: Partial<DesktopSettings>) => void;
+  /** called each time the website's settings were read: a settings patch + the Show/Hide switch */
+  apply: (patch: Partial<DesktopSettings>, visible: boolean | undefined) => void;
   everyMs?: number;
   fetchImpl?: typeof fetch;
 }
@@ -114,7 +119,10 @@ export class WebsiteSync {
         headers: { Authorization: `Bearer ${this.options.token}`, Accept: 'application/json' },
         signal: AbortSignal.timeout(3000),
       });
-      if (response.ok) this.options.apply(fromWebsite(await response.json()));
+      if (response.ok) {
+        const body: unknown = await response.json();
+        this.options.apply(fromWebsite(body), websiteVisible(body));
+      }
     } catch {
       // offline or bad answer: keep the current settings
     } finally {

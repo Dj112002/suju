@@ -85,6 +85,8 @@
         </fieldset>
         <fieldset>
           <legend class="font-medium">Movement</legend>
+          <label class="mt-2 flex items-center gap-2"><input type="checkbox" x-model="s.visible" @change="saveVisible()"> Show SuJu on the desktop</label>
+          <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">Takes effect right away (no need to save). The SuJu app must be running.</p>
           <label class="mt-2 flex items-center gap-2"><input type="checkbox" x-model="s.wander"> Wander around the screen</label>
           <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">Pinning is done by dragging SuJu on the desktop.</p>
         </fieldset>

@@ -354,6 +354,19 @@ document.addEventListener("alpine:init", () => {
         eye: eyes ? fmt.argb(eyes.eyeColor) : this.pick.eye,
       };
     },
+    // The Show/Hide switch saves at once; the desktop app follows within a few seconds.
+    async saveVisible() {
+      try {
+        const r = await api.send("PUT", "/api/settings", { visible: this.s.visible });
+        this.s.visible = r.visible;
+        this.message = r.visible ? "SuJu will appear in a few seconds." : "SuJu will wave bye in a few seconds.";
+        this.error = "";
+      } catch (err) {
+        this.s.visible = !this.s.visible; // put the switch back
+        this.error = err.message;
+        this.message = "";
+      }
+    },
     async save() {
       const s = this.s;
       const body = {

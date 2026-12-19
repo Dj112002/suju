@@ -73,7 +73,9 @@ npm run build && SUJU_MOCK_SPEED=20 npx electron .
 **With real data, the cat follows the website.** Mode, colours (also "Custom…"), wandering,
 speech topics and quiet hours are picked on the website's Settings page. **Normal** mode = just a
 companion: no money lines or moods, and the panel shows the date instead of costs (the tray says
-"companion mode"); **Developer** adds the cost tracking; the cat reads them every few
+"companion mode"); **Developer** adds the cost tracking. **Show SuJu on the desktop** (Settings →
+Movement) hides or shows her from the website within a few seconds (only when the switch changes,
+so the tray's Hide/Show still works in between); the cat reads them every few
 seconds (GET `/api/settings` with the read-only pet token; `src/main/websiteSync.ts`). Size, pin
 and data source stay in this menu. If the backend is off, she keeps her last settings.
 

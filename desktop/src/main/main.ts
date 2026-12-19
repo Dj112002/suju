@@ -244,10 +244,18 @@ function isPoint(value: unknown): value is { x: number; y: number } {
   return typeof p.x === 'number' && Number.isFinite(p.x) && typeof p.y === 'number' && Number.isFinite(p.y);
 }
 
-/** A patch read from the website: apply it only if it changes something. */
-function applyFromWebsite(patch: Partial<DesktopSettings>): void {
+/** The website's Show/Hide switch as last seen (undefined = not read yet). */
+let websiteShow: boolean | undefined;
+
+/** Settings read from the website: apply them only if they change something. */
+function applyFromWebsite(patch: Partial<DesktopSettings>, visible: boolean | undefined): void {
   const before = store.get();
   if (JSON.stringify(mergeSettings(before, patch)) !== JSON.stringify(before)) applySettings(patch);
+  // Follow the switch only when it changes (or on the first read), so the tray's
+  // Hide/Show still works in between.
+  if (visible === undefined || visible === websiteShow) return;
+  websiteShow = visible;
+  if (visible !== petVisible) toggleVisible();
 }
 
 /** Validate, save and broadcast a settings change (from the page or the tray). */

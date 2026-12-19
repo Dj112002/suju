@@ -1,6 +1,6 @@
 // The cat follows the website's pet settings (src/main/websiteSync.ts).
 import { describe, expect, it, vi } from 'vitest';
-import { fromWebsite, WebsiteSync } from '../src/main/websiteSync';
+import { fromWebsite, websiteVisible, WebsiteSync } from '../src/main/websiteSync';
 import { DEFAULT_SETTINGS, mergeSettings, petColors } from '../src/shared/settings';
 
 /** Shaped like the backend's GET /api/settings answer. */
@@ -73,7 +73,17 @@ describe('WebsiteSync', () => {
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('http://127.0.0.1:8765/api/settings');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok');
-    expect(apply).toHaveBeenCalledWith(fromWebsite(WEBSITE));
+    expect(apply).toHaveBeenCalledWith(fromWebsite(WEBSITE), undefined);
+  });
+
+  it('passes on the website Show/Hide switch', async () => {
+    expect(websiteVisible({ visible: false })).toBe(false);
+    expect(websiteVisible({ visible: 'no' })).toBeUndefined();
+    const body = JSON.stringify({ ...WEBSITE, visible: false });
+    const fetchImpl = vi.fn(async () => new Response(body, { status: 200 }));
+    const apply = vi.fn();
+    await new WebsiteSync({ port: 8765, token: 'tok', apply, fetchImpl: fetchImpl as typeof fetch }).check();
+    expect(apply).toHaveBeenCalledWith(fromWebsite(WEBSITE), false);
   });
 
   it('keeps the current settings when the backend is down or says no', async () => {

@@ -170,6 +170,9 @@ def test_pet_settings(auth_client):
     assert s["message_categories"]["reminders"] is True
     assert s["message_categories"]["greeting"] is True  # merged, not replaced
     assert s["wander"] is False and s["eyes"] == "ocean_blue"  # untouched
+    assert s["visible"] is True  # shown by default
+    r = auth_client.put("/api/settings", json={"visible": False})  # the Show/Hide switch
+    assert r.status_code == 200 and r.json()["visible"] is False and r.json()["wander"] is False
 
     r = auth_client.put(
         "/api/settings",
