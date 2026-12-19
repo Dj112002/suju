@@ -4,6 +4,7 @@
     POST   /api/credits          add one          -> 201
     PUT    /api/credits/{id}     change one
     DELETE /api/credits/{id}     remove one       -> 204
+    POST   /api/credits/balance  "my balance is $X": adds one adjustment entry so $ left = X
 
 Changing requests need the X-CSRF-Token header (see app/auth/deps.py).
 """
@@ -15,9 +16,9 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.api.deps import DbSession
-from app.api.schemas import CreditIn, CreditOut, Provider
+from app.api.schemas import BalanceIn, BalanceOut, CreditIn, CreditOut, Provider
 from app.auth.deps import require_api_user
-from app.budget.credits import list_credits, save_credit
+from app.budget.credits import list_credits, save_credit, set_balance
 from app.db.models import Credit
 
 router = APIRouter(
@@ -55,6 +56,13 @@ def get_credits(db: DbSession, provider: Provider | None = None) -> list[Credit]
 @router.post("", response_model=CreditOut, status_code=status.HTTP_201_CREATED)
 def add_credit(body: CreditIn, db: DbSession) -> Credit:
     return _save(db, None, body)
+
+
+@router.post("/balance", response_model=BalanceOut)
+def post_balance(body: BalanceIn, db: DbSession) -> BalanceOut:
+    today = datetime.now().astimezone().date()  # your local today
+    entry, left = set_balance(db, body.provider, body.balance_usd, today)
+    return BalanceOut(adjustment=CreditOut.model_validate(entry) if entry else None, usd_left=left)
 
 
 @router.put("/{credit_id}", response_model=CreditOut)

@@ -198,6 +198,7 @@ document.addEventListener("alpine:init", () => {
     b: null,
     credits: [],
     form: emptyCredit(),
+    bal: { provider: "anthropic", amount: "" },
     error: "",
     message: "",
 
@@ -215,6 +216,24 @@ document.addEventListener("alpine:init", () => {
       this.$refs.creditForm.scrollIntoView({ behavior: "smooth" });
     },
     cancel() { this.form = emptyCredit(); },
+    // "My balance is $X": SuJu adds one adjustment entry so $ left matches the billing page.
+    async setBalance() {
+      try {
+        const r = await api.send("POST", "/api/credits/balance", {
+          provider: this.bal.provider,
+          balance_usd: Number(this.bal.amount),
+        });
+        this.message = r.adjustment
+          ? `Done: ${fmt.usd(r.usd_left, 2)} left (added ${fmt.usd(r.adjustment.amount_usd, 2)}).`
+          : `Already matching: ${fmt.usd(r.usd_left, 2)} left.`;
+        this.error = "";
+        this.bal.amount = "";
+        await this.load();
+      } catch (err) {
+        this.error = err.message;
+        this.message = "";
+      }
+    },
     async saveCredit() {
       const body = {
         provider: this.form.provider,

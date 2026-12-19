@@ -131,7 +131,7 @@ cd ~/Desktop/Jun_proj/api_monitor/backend
 |---|---|
 | `/` | Money left (per provider, with a meter), SuJu's mood, spent today, burn rate, days left, ≈ API calls left, 14-day chart (or table), today by model / token kind, cache savings |
 | `/events` | One row per API call: time, model, project, tokens by kind, cost (filters + pages) |
-| `/budget` | Add / edit / delete credits (optional amount paid, info only), $ left, pace, calls left per model |
+| `/budget` | Add / edit / delete credits (optional amount paid, info only), $ left, pace, calls left per model. **My balance is…**: type the balance from the Claude Console and SuJu adds one "Balance set to $…" entry so $ left matches it exactly (delete it to undo) |
 | `/estimate` | Estimator: paste an idea or plan (or pick a file; the browser reads it) → low / likely / high in credits, per model; recent estimates |
 | `/settings` | SuJu's coat and eyes (presets or custom) with a live preview, mode, quiet hours, wander, message categories; change password |
 | `/forgot-password` | Not logged in: make a reset code (in `~/.suju/reset_code`), then set a new password |
@@ -147,6 +147,7 @@ cd ~/Desktop/Jun_proj/api_monitor/backend
 | `GET /api/budget` | yes | per provider: credits, spent, left, pace, days left, calls-left range, per model |
 | `GET /api/events?since=&until=&provider=&model=&page=&page_size=` | yes | per-prompt rows, newest first (max 500 per page), numbers only |
 | `GET/POST /api/credits`, `PUT/DELETE /api/credits/{id}` | yes | credit entries |
+| `POST /api/credits/balance` | yes | "my balance is $X": adds the adjustment entry, returns it + the new $ left |
 | `GET/PUT /api/settings` | yes | pet settings (PUT: send only what changes) + resolved ARGB colours |
 | `GET /api/settings/presets` | yes | coats.yaml |
 | `GET /api/stream` | yes, or pet token | Server-Sent Events: `hello`, `usage` (each new row, with cost + mood), `mood`, `refresh` |

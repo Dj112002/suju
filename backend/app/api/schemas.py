@@ -259,6 +259,13 @@ class CreditIn(BaseModel):
     note: str | None = Field(None, max_length=255)
 
 
+class BalanceIn(BaseModel):
+    """ "My balance is $X": the number shown on the provider's billing page right now."""
+
+    provider: Provider
+    balance_usd: float = Field(ge=0, le=1_000_000)
+
+
 class CreditOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -278,3 +285,8 @@ class CreditOut(BaseModel):
 
 class PetSettingsOut(PetSettings):
     colors: ResolvedColors = Field(description="ready-to-use ARGB colours for SuJu")
+
+
+class BalanceOut(BaseModel):
+    adjustment: CreditOut | None  # the entry that was added (None: already matched)
+    usd_left: float
