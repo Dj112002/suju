@@ -1,7 +1,7 @@
 # SuJu: LLM API Cost Monitor (Architecture)
 
-> **Status:** Draft v0.1  |  **Last updated:** 2026-12-18
-> Design + character art only. No app code yet (Phase 1 starts the code).
+> **Status:** v1.0, built (desktop only)  |  **Last updated:** 2026-12-19
+> All phases in Section 12 are done. How to run: the top-level `README.md` and Section 16.
 > Add your notes in **Section 17 (Open Notes)**.
 
 ---
@@ -399,6 +399,7 @@ api_monitor/
 | 5 | Proxy | Anthropic + OpenAI passthrough with exact usage (incl. streaming) | ✅ done (2026-12-12): `python -m app.proxy` on 127.0.0.1:8766 |
 | 6 | Estimator | Idea or whole plan file (Architecture.md) → cost range in credits | ✅ done (2026-12-12): `python -m app.estimator`, `/api/estimate`; dashboard page `/estimate` (paste text or pick a file, read in the browser; full text saved only if you opt in) |
 | 7 | Reconciliation | Compare with provider usage/cost APIs | ✅ done (2026-12-12): `python -m app.reconcile` (needs Admin keys) |
+| 8 | One app | Desktop pet starts the backend itself; PyInstaller bundle inside `SuJu.app`; Open dashboard / Open at login | ✅ done (2026-12-19): `cd desktop && npm run package` |
 
 ---
 
@@ -409,7 +410,7 @@ api_monitor/
 | 2026-12-11 | Use API key + Console credits (real $), not a subscription |
 | 2026-12-11 | Widget = original desktop virtual pet named **SuJu**; must not copy Dudu/Bubu, Desktop Goose, etc. |
 | 2026-12-11 | Animation with **Rive** (data binding, not deprecated inputs) |
-| 2026-12-11 | Cloud concept → replaced by an original **kitten** (reference: `references/diff_character.png`, style only) |
+| 2026-12-11 | Cloud concept → replaced by an original **kitten** (reference: a private style image, not in the repo; style only) |
 | 2026-12-11 | Sprout removed; golden eyes replaced by dark-sparkle eyes; **coat and eye colour are user choices** |
 | 2026-12-11 | Phone companion added: Android screen saver + iPhone nightstand mode/StandBy widget; data over home Wi-Fi with QR pairing |
 | 2026-12-11 | Rive AI illustrator unavailable on the free workspace (nothing charged); art hand-drawn |
@@ -426,6 +427,10 @@ api_monitor/
 | 2026-12-18 | **Scope change: desktop only.** The phone app (iOS/Android) is cancelled. Removed `mobile/`, the phone listener (`app/phone/`), QR pairing, the whole device-token system (`devices` + `pairing_requests` tables, `/api/devices*`, `/api/phone/*`, desktop pet sign-in) and phone settings. Old §3.8 and Phases 8–10 removed. Everything is kept in git tag `with-phone`. |
 | 2026-12-18 | **Tax and card-limit helper removed** (old §3.4.1, `/api/topup-plan`, `/api/settings/billing`, `billing_settings` table, tax/card-fee settings, "card cost incl. tax"). Estimator shows credits only; "$ left" counts credits only; credit entries keep an optional "amount paid". Old databases drop the retired tables/columns on start (`app/db/session.py`). Replaces the 2026-12-11 tax decision. |
 | 2026-12-18 | **Desktop pet uses the real backend by default.** Login = random token in `~/.suju/pet_token` (mode 600, made by the backend on start), sent as a bearer token; read-only (`/api/summary`, `/api/stream`) and loopback-only. No more hand-copied browser cookie. Offline → "can't reach tracker", never stale or fake numbers. Demo data stays as a menu option. |
+| 2026-12-18 | **Passwords:** change password in Settings (other sessions logged out); **Forgot password?** on the login page gives a one-time code (10 min, works once, 5 tries) written to `~/.suju/reset_code` (mode 600). |
+| 2026-12-19 | **Reset code by email (optional):** sent from the user's own Gmail to itself (SMTP over TLS, smtp.gmail.com:465) with a Gmail **app password**; address + app password in the macOS Keychain; set up only while logged in (never from the login page); one email per minute. |
+| 2026-12-19 | **The website is the place for pet settings.** The pet reads GET `/api/settings` with its read-only token every 4 s: colours (incl. custom), wander, speech topics, quiet hours and **Normal/Developer mode** (Normal = no money lines, moods or numbers). Size, pin and data source stay in the tray. |
+| 2026-12-19 | **One app:** the desktop app starts the backend (reuses one already running; restarts it after a crash; stops it on quit). `npm run package` bundles the backend with PyInstaller into `SuJu.app`, so no Python is needed. Not code-signed yet. |
 
 ---
 
@@ -456,8 +461,16 @@ api_monitor/
 
 ## 16. How to try SuJu today
 
+**The app:** build it once (`cd desktop && npm run package`), then open
+`desktop/out/SuJu-darwin-arm64/SuJu.app` (first time: right-click → Open). The cat appears and the
+backend starts with her; menu-bar icon → **Open dashboard** (http://127.0.0.1:8765), **Open at
+login**, **Quit SuJu** (stops both). For development: `npm start` in `desktop/` (it starts
+`backend/.venv` by itself if no backend is running).
+
+**Only the character (Rive preview):**
+
 ```
-cd ~/Desktop/Jun_proj/api_monitor/art/suju_rive && ~/.rive/bin/rive .
+cd art/suju_rive && ~/.rive/bin/rive .
 ```
 Then type in the terminal, for example:
 `data mood=worried` · `data mood=sleepy` · `data hop=1` · `data wave=1` · `data lookX=1` ·
