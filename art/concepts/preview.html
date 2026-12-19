@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SuJu - character concepts</title>
+<!-- Preview only: built from the three suju_*.svg files. The real animations will be made in Rive. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", sans-serif; background: #F7F5FB; color: #2E2440; transition: background .4s, color .4s; }
+  body.dark { background: #1E1E1E; color: #E8E4F0; }
+  header { text-align: center; padding: 28px 16px 8px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: 1px; }
+  .sub { opacity: .7; margin-top: 6px; }
+  .controls { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 18px 0 6px; }
+  button { border: 0; border-radius: 999px; padding: 9px 16px; font-size: 14px; cursor: pointer; background: #E9E3F5; color: #2E2440; }
+  button.on { background: #6C55C9; color: #fff; }
+  body.dark button { background: #33303B; color: #E8E4F0; }
+  body.dark button.on { background: #8B74F0; color: #fff; }
+  .row { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; padding: 18px; }
+  .card { width: 330px; border-radius: 22px; padding: 14px 18px 20px; background: #fff; box-shadow: 0 6px 24px rgba(40,20,80,.08); transition: background .4s; }
+  body.dark .card { background: #26242B; box-shadow: none; }
+  .stage { position: relative; height: 300px; display: flex; justify-content: center; }
+  .stage svg { overflow: visible; cursor: pointer; }
+  .bubble { position: absolute; top: 4px; right: -4px; max-width: 150px; font-size: 13px; padding: 8px 11px; border-radius: 14px 14px 14px 4px;
+            background: #FFF7D6; color: #4A3B10; box-shadow: 0 2px 8px rgba(0,0,0,.08); animation: pop .35s ease-out; }
+  h2 { margin: 6px 0 2px; font-size: 20px; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #EFEAFB; color: #5A47A8; margin: 2px 2px 2px 0; }
+  body.dark .tag { background: #3A3450; color: #CFC4FF; }
+  ul { padding-left: 18px; margin: 8px 0 0; font-size: 14px; line-height: 1.45; }
+  footer { text-align: center; opacity: .6; font-size: 13px; padding: 10px 0 30px; }
+
+  /* ---------- shared "alive" layers ---------- */
+  /* Only animated parts get fill-box; parts with their own rotate() must keep the default. */
+  svg g, svg [id="mouth"], svg [id^="blush_"], svg [id="shadow"] { transform-box: fill-box; }
+  [id="eye_left"], [id="eye_right"] { transform-origin: center; animation: blink 4.2s infinite; }
+  .card-b [id="eye_left"], .card-b [id="eye_right"] { animation-duration: 5.1s; }
+  .card-c [id="eye_left"], .card-c [id="eye_right"] { animation-duration: 3.7s; }
+  [id="face"] { transition: transform .25s ease-out; }
+  [id="mouth"], [id="blush_left"], [id="blush_right"] { transform-origin: center; transition: transform .3s, opacity .3s; }
+  [id="shadow"] { transform-origin: center; }
+
+  /* A: Ghost floats, coin spins */
+  .card-a [id="character"] { animation: float 3.2s ease-in-out infinite alternate; }
+  .card-a [id="shadow"] { animation: shadowPulse 3.2s ease-in-out infinite alternate; }
+  .card-a [id="token"] { transform-origin: center; animation: coin 2.6s ease-in-out infinite; transition: filter .4s, opacity .4s; }
+  .card-a [id="arm_left"] { transform-origin: 80% 50%; animation: wiggleL 1.8s ease-in-out infinite alternate; }
+  .card-a [id="arm_right"] { transform-origin: 20% 50%; animation: wiggleR 1.8s ease-in-out infinite alternate; }
+
+  /* B: Bun squishes, ear twitches, waves the coin */
+  .card-b [id="character"] { transform-origin: 50% 100%; animation: squish 2.4s ease-in-out infinite; }
+  .card-b [id="ear_right"] { transform-origin: 10% 90%; animation: twitch 3.5s infinite; transition: transform .4s; }
+  .card-b [id="ear_left"] { transform-origin: 50% 100%; transition: transform .4s; }
+  .card-b [id="hand_right"] { transform-origin: 0% 100%; animation: wave 1.6s ease-in-out infinite alternate; }
+
+  /* C: Cloud sways, sprout dances */
+  .card-c [id="character"] { transform-origin: 50% 100%; animation: sway 3s ease-in-out infinite alternate; }
+  .card-c [id="sprout"] { transform-origin: 50% 100%; animation: sprout 2.2s ease-in-out infinite alternate; transition: transform .5s; }
+
+  /* ---------- moods ---------- */
+  body.mood-surprised [id="eye_left"], body.mood-surprised [id="eye_right"] { animation: none; transform: scale(1.3); }
+  body.mood-surprised [id="mouth"] { transform: scale(1.4); }
+  body.mood-worried [id="mouth"] { transform: scaleY(-1); }
+  body.mood-worried [id="blush_left"], body.mood-worried [id="blush_right"] { opacity: .2; }
+  body.mood-worried .card-a [id="token"] { filter: grayscale(.9); opacity: .45; }
+  body.mood-worried .card-b [id="ear_right"] { animation: none; transform: rotate(40deg); }
+  body.mood-worried .card-b [id="ear_left"] { transform: rotate(-35deg); }
+  body.mood-worried .card-c [id="sprout"] { animation: none; transform: rotate(38deg); }
+  body.mood-sleepy [id="eye_left"], body.mood-sleepy [id="eye_right"] { animation: none; transform: scaleY(.12); }
+  body.mood-sleepy [id="mouth"] { transform: scale(.7); }
+  body.mood-sleepy [id="character"], body.mood-sleepy [id="shadow"], body.mood-sleepy [id="token"],
+  body.mood-sleepy [id="sprout"], body.mood-sleepy [id="hand_right"] { animation-duration: 6s; }
+  .hop { animation: hop .55s ease-out; }
+
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  @keyframes float { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  @keyframes shadowPulse { from { transform: scale(1); opacity: .14; } to { transform: scale(.8); opacity: .08; } }
+  @keyframes coin { 0%, 100% { transform: translateY(0) scaleX(1); } 50% { transform: translateY(-6px) scaleX(.2); } }
+  @keyframes wiggleL { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+  @keyframes wiggleR { from { transform: rotate(8deg); } to { transform: rotate(-10deg); } }
+  @keyframes squish { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .97); } }
+  @keyframes twitch { 0%, 86%, 100% { transform: rotate(0); } 90% { transform: rotate(-14deg); } 94% { transform: rotate(6deg); } }
+  @keyframes wave { from { transform: rotate(-4deg); } to { transform: rotate(10deg); } }
+  @keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+  @keyframes sprout { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+  @keyframes hop { 0% { transform: translateY(0); } 35% { transform: translateY(-26px) scale(.97, 1.04); } 70% { transform: translateY(0) scale(1.05, .95); } 100% { transform: none; } }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body class="mood-happy">
+<header>
+  <h1>SuJu &middot; pick one</h1>
+  <div class="sub">Move your mouse (they watch you), click one to make it hop, try the moods.</div>
+  <div class="controls" id="moods">
+    <button data-mood="happy" class="on">&#128522; happy</button>
+    <button data-mood="surprised">&#128558; big prompt cost</button>
+    <button data-mood="worried">&#129402; budget low</button>
+    <button data-mood="sleepy">&#128564; you're away</button>
+    <button id="dark">&#127769; dark screen (like VS Code)</button>
+  </div>
+</header>
+
+<div class="row">
+  <div class="card card-a">
+    <div class="stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <title>SuJu - Concept A: Ghost Mochi</title>
+  <!-- Every part is its own named group so it can be rigged in Rive later. -->
+  <ellipse id="shadow" cx="150" cy="278" rx="52" ry="8" fill="#2B2238" opacity="0.14"/>
+  <g id="character">
+    <!-- A little token coin that floats above SuJu's head like a halo -->
+    <g id="token">
+      <circle cx="150" cy="68" r="15" fill="#FFD166" stroke="#B9862A" stroke-width="4"/>
+      <circle cx="150" cy="68" r="7.5" fill="none" stroke="#B9862A" stroke-width="3"/>
+      <path d="M 141 61 Q 144 57 148 57" fill="none" stroke="#FFF4D2" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="body">
+      <path id="body_fill" d="M 72 170 C 72 82, 228 82, 228 170 L 228 236 Q 214 258 200 240 Q 187 256 175 240 Q 162 258 150 240 Q 138 258 125 240 Q 113 256 100 240 Q 86 258 72 236 Z" fill="#F4EFFF" stroke="#4A3B5C" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse id="body_shine" cx="108" cy="122" rx="16" ry="8" transform="rotate(-38 108 122)" fill="#FFFFFF" opacity="0.95"/>
+      <path id="body_shade" d="M 212 132 C 222 158, 222 200, 216 230" fill="none" stroke="#DCD0F2" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g id="arm_left">
+      <ellipse cx="70" cy="192" rx="15" ry="10" transform="rotate(-35 70 192)" fill="#F4EFFF" stroke="#4A3B5C" stroke-width="5"/>
+    </g>
+    <g id="arm_right">
+      <ellipse cx="230" cy="192" rx="15" ry="10" transform="rotate(35 230 192)" fill="#F4EFFF" stroke="#4A3B5C" stroke-width="5"/>
+    </g>
+    <g id="face">
+      <g id="eye_left">
+        <ellipse cx="124" cy="158" rx="8.5" ry="11.5" fill="#2E2440"/>
+        <circle cx="127" cy="153" r="3.2" fill="#FFFFFF"/>
+      </g>
+      <g id="eye_right">
+        <ellipse cx="176" cy="158" rx="8.5" ry="11.5" fill="#2E2440"/>
+        <circle cx="179" cy="153" r="3.2" fill="#FFFFFF"/>
+      </g>
+      <ellipse id="blush_left" cx="103" cy="180" rx="13" ry="7.5" fill="#FF9EB5" opacity="0.75"/>
+      <ellipse id="blush_right" cx="197" cy="180" rx="13" ry="7.5" fill="#FF9EB5" opacity="0.75"/>
+      <path id="mouth" d="M 141 176 Q 145.5 182 150 176 Q 154.5 182 159 176" fill="none" stroke="#2E2440" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+<div class="bubble"></div></div>
+    <h2>A &middot; Ghost Mochi</h2>
+    <span class="tag">floats</span><span class="tag">ghost fade in/out</span><span class="tag">easiest in Rive</span>
+    <ul>
+      <li>A soft little ghost with a <b>token coin floating like a halo</b>.</li>
+      <li>Mood shows in the coin: shiny when the budget is fine, dull and grey when it's low.</li>
+      <li>No legs, so it <b>floats</b> around. Appearing and vanishing "like a ghost" comes naturally.</li>
+      <li>Best for a Rive beginner: no walking animation needed.</li>
+    </ul>
+  </div>
+
+  <div class="card card-b">
+    <div class="stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <title>SuJu - Concept B: Token Bun</title>
+  <!-- Every part is its own named group so it can be rigged in Rive later. -->
+  <ellipse id="shadow" cx="150" cy="276" rx="60" ry="8" fill="#3A2418" opacity="0.14"/>
+  <g id="character">
+    <g id="ear_left">
+      <ellipse cx="116" cy="84" rx="17" ry="44" transform="rotate(-14 116 84)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+      <ellipse cx="117" cy="90" rx="7.5" ry="27" transform="rotate(-14 117 90)" fill="#FFA9A0"/>
+    </g>
+    <g id="ear_right">
+      <!-- tilted ear = playful; in Rive the ears show mood (perk up / droop) -->
+      <ellipse cx="190" cy="106" rx="17" ry="42" transform="rotate(48 190 106)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+      <ellipse cx="192" cy="106" rx="7.5" ry="25" transform="rotate(48 192 106)" fill="#FFA9A0"/>
+    </g>
+    <g id="body">
+      <path id="body_fill" d="M 66 192 C 66 112, 234 112, 234 192 C 234 246, 198 262, 150 262 C 102 262, 66 246, 66 192 Z" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse id="belly" cx="150" cy="222" rx="48" ry="30" fill="#FFF0E3"/>
+      <ellipse id="body_shine" cx="104" cy="150" rx="15" ry="7" transform="rotate(-40 104 150)" fill="#FFFFFF" opacity="0.7"/>
+    </g>
+    <g id="foot_left">
+      <ellipse cx="120" cy="262" rx="20" ry="11" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+    </g>
+    <g id="foot_right">
+      <ellipse cx="180" cy="262" rx="20" ry="11" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+    </g>
+    <g id="arm_left">
+      <ellipse cx="70" cy="212" rx="12" ry="17" transform="rotate(20 70 212)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+    </g>
+    <!-- Right hand proudly holds up a token coin -->
+    <g id="hand_right">
+      <g id="token">
+        <circle cx="243" cy="146" r="15" fill="#FFD166" stroke="#B9862A" stroke-width="4"/>
+        <circle cx="243" cy="146" r="7.5" fill="none" stroke="#B9862A" stroke-width="3"/>
+        <path d="M 234 139 Q 237 135 241 135" fill="none" stroke="#FFF4D2" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="arm_right">
+        <ellipse cx="229" cy="176" rx="12" ry="18" transform="rotate(-35 229 176)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+      </g>
+    </g>
+    <g id="face">
+      <g id="eye_left">
+        <circle cx="124" cy="182" r="7.5" fill="#3B2620"/>
+        <circle cx="126.5" cy="179" r="2.6" fill="#FFFFFF"/>
+      </g>
+      <g id="eye_right">
+        <circle cx="176" cy="182" r="7.5" fill="#3B2620"/>
+        <circle cx="178.5" cy="179" r="2.6" fill="#FFFFFF"/>
+      </g>
+      <ellipse id="blush_left" cx="105" cy="199" rx="12" ry="7" fill="#FF8F8F" opacity="0.6"/>
+      <ellipse id="blush_right" cx="195" cy="199" rx="12" ry="7" fill="#FF8F8F" opacity="0.6"/>
+      <g id="mouth">
+        <path d="M 142 194 Q 150 206 158 194 Z" fill="#7A3434" stroke="#5E3E30" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="150" cy="200" rx="4" ry="2.4" fill="#FF8FA3"/>
+      </g>
+    </g>
+  </g>
+</svg>
+<div class="bubble"></div></div>
+    <h2>B &middot; Token Bun</h2>
+    <span class="tag">walks</span><span class="tag">expressive ears</span><span class="tag">hardest in Rive</span>
+    <ul>
+      <li>A round peachy bun with floppy ears, <b>proudly holding a token</b>.</li>
+      <li>The ears show mood: perked up when happy, flopped down when worried, twitching when curious.</li>
+      <li>Has feet, so it can <b>waddle</b> across the screen and sit down.</li>
+      <li>Most expressive, but ears, feet and a walk cycle make it the most Rive work.</li>
+    </ul>
+  </div>
+
+  <div class="card card-c">
+    <div class="stage"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <title>SuJu - Concept C: Cloud Sprout</title>
+  <!-- Every part is its own named group so it can be rigged in Rive later. -->
+  <ellipse id="shadow" cx="150" cy="280" rx="55" ry="8" fill="#1E3440" opacity="0.14"/>
+  <g id="character">
+    <g id="leg_left">
+      <rect x="113" y="238" width="27" height="36" rx="13" fill="#DDF4F8" stroke="#33566A" stroke-width="5"/>
+    </g>
+    <g id="leg_right">
+      <rect x="160" y="238" width="27" height="36" rx="13" fill="#DDF4F8" stroke="#33566A" stroke-width="5"/>
+    </g>
+    <!-- The sprout is SuJu's mood antenna: stands up when happy, droops when the budget is low -->
+    <g id="sprout">
+      <path id="sprout_stem" d="M 150 104 C 147 90, 153 76, 150 62" fill="none" stroke="#3F7F48" stroke-width="5" stroke-linecap="round"/>
+      <path id="leaf_left" d="M 150 66 C 138 52, 120 54, 116 62 C 126 72, 142 72, 150 66 Z" fill="#8ED081" stroke="#3F7F48" stroke-width="3.5" stroke-linejoin="round"/>
+      <path id="leaf_right" d="M 150 63 C 160 45, 180 43, 186 51 C 178 63, 162 67, 150 63 Z" fill="#8ED081" stroke="#3F7F48" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+    <g id="body">
+      <path id="body_fill" d="M 172.5 111.4 A 23.8 23.8 0 0 1 210.5 133.8 A 23.8 23.8 0 0 1 229.2 171.5 A 23.8 23.8 0 0 1 222.8 212.6 A 23.8 23.8 0 0 1 193.3 243.9 A 23.8 23.8 0 0 1 150.0 255.6 A 23.8 23.8 0 0 1 106.7 243.9 A 23.8 23.8 0 0 1 77.2 212.6 A 23.8 23.8 0 0 1 70.8 171.5 A 23.8 23.8 0 0 1 89.5 133.8 A 23.8 23.8 0 0 1 127.5 111.4 A 23.8 23.8 0 0 1 172.5 111.4 Z" fill="#DDF4F8" stroke="#33566A" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse id="body_shine" cx="108" cy="140" rx="15" ry="7.5" transform="rotate(-35 108 140)" fill="#FFFFFF" opacity="0.9"/>
+    </g>
+    <g id="arm_left">
+      <ellipse cx="72" cy="206" rx="13" ry="9" transform="rotate(-30 72 206)" fill="#DDF4F8" stroke="#33566A" stroke-width="5"/>
+    </g>
+    <g id="arm_right">
+      <ellipse cx="228" cy="206" rx="13" ry="9" transform="rotate(30 228 206)" fill="#DDF4F8" stroke="#33566A" stroke-width="5"/>
+    </g>
+    <g id="face">
+      <g id="eye_left">
+        <ellipse cx="126" cy="180" rx="9" ry="10.5" fill="#22394A"/>
+        <circle cx="129" cy="176" r="3.4" fill="#FFFFFF"/>
+        <circle cx="123.5" cy="184.5" r="1.6" fill="#FFFFFF"/>
+      </g>
+      <g id="eye_right">
+        <ellipse cx="174" cy="180" rx="9" ry="10.5" fill="#22394A"/>
+        <circle cx="177" cy="176" r="3.4" fill="#FFFFFF"/>
+        <circle cx="171.5" cy="184.5" r="1.6" fill="#FFFFFF"/>
+      </g>
+      <ellipse id="blush_left" cx="105" cy="199" rx="12" ry="7" fill="#FFA7B9" opacity="0.8"/>
+      <ellipse id="blush_right" cx="195" cy="199" rx="12" ry="7" fill="#FFA7B9" opacity="0.8"/>
+      <path id="mouth" d="M 144 197 Q 150 205 156 197" fill="none" stroke="#22394A" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
+<div class="bubble"></div></div>
+    <h2>C &middot; Cloud Sprout</h2>
+    <span class="tag">walks + bounces</span><span class="tag">mood antenna</span><span class="tag">medium in Rive</span>
+    <ul>
+      <li>A fluffy little cloud with a <b>sprout on its head</b>.</li>
+      <li>The sprout is its mood antenna: dancing when happy, drooping when the budget is low. Later it could even rain a little &#127783;.</li>
+      <li>Tiny legs for short walks, and a round fluffy body that's great for <b>peeking</b> from screen edges.</li>
+      <li>Medium Rive work: sprout and legs, but a simple body.</li>
+    </ul>
+  </div>
+</div>
+<footer>These are concept sketches. The final, smoother "alive" motion gets made in Rive using the same parts.</footer>
+
+<script>
+  const lines = {
+    happy: "hi? what you doin? \u{1F44B}",
+    surprised: "whoa! that prompt cost $0.52 \u{1F62E}",
+    worried: "we only have $2.10 left\u2026 \u{1F97A}",
+    sleepy: "zzz\u2026 3am\u2026 save tokens, sleep? \u{1F634}",
+  };
+  const bubbles = document.querySelectorAll(".bubble");
+  function setMood(m) {
+    document.body.className = document.body.className.replace(/mood-\w+/, "mood-" + m);
+    document.querySelectorAll("#moods [data-mood]").forEach(b => b.classList.toggle("on", b.dataset.mood === m));
+    bubbles.forEach(b => { b.textContent = lines[m]; b.style.animation = "none"; b.offsetWidth; b.style.animation = ""; });
+    if (m === "surprised") document.querySelectorAll(".stage svg").forEach(hop);
+  }
+  function hop(svg) { svg.classList.remove("hop"); svg.getBoundingClientRect(); svg.classList.add("hop"); }
+  document.querySelectorAll("#moods [data-mood]").forEach(b => b.onclick = () => setMood(b.dataset.mood));
+  document.getElementById("dark").onclick = e => { document.body.classList.toggle("dark"); e.target.classList.toggle("on"); };
+  document.querySelectorAll(".stage svg").forEach(svg => svg.addEventListener("click", () => hop(svg)));
+
+  // Eyes (the whole face) look toward the mouse, up to 5px.
+  document.addEventListener("mousemove", e => {
+    document.querySelectorAll(".stage svg").forEach(svg => {
+      const r = svg.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1, k = Math.min(5, d / 40);
+      svg.querySelector('[id="face"]').style.transform = `translate(${(dx / d) * k}px, ${(dy / d) * k}px)`;
+    });
+  });
+  setMood("happy");
+</script>
+</body>
+</html>

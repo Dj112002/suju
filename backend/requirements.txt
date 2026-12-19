@@ -1,0 +1,17 @@
+# SuJu backend - Phase 1 (tracker core). Exact versions from the real install (pip freeze),
+# top-level packages only. FastAPI, uvicorn, httpx, etc. are added in their own phases.
+PyYAML==6.0.4
+SQLAlchemy==2.1.10
+pydantic==2.14.4
+pydantic-settings==2.16.4
+watchfiles==1.3.0
+# Phase 7 (reconciliation): admin keys in the OS Keychain + HTTP calls to provider APIs
+keyring==25.7.0
+httpx==0.29.0
+# Phase 5 (local proxy): ASGI server + routes (starlette and anyio come with these)
+fastapi==0.167.0
+uvicorn==0.56.0
+# Phase 2 (dashboard): templates, password hashing, HTML form parsing
+Jinja2==3.1.6
+argon2-cffi==25.1.0
+python-multipart==0.0.34

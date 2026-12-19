@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block content %}
+<div x-data="overview" x-cloak>
+  <p x-show="error" x-text="error" role="alert"
+     class="mb-4 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-800 dark:bg-red-950 dark:text-red-200"></p>
+  <p x-show="flash" x-text="flash" role="status"
+     class="mb-4 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-100"></p>
+
+  <template x-if="s">
+    <div class="space-y-6">
+      {# ---- Money left (the one hero figure) + mood ---- #}
+      <section class="grid gap-4 lg:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2 dark:border-neutral-800 dark:bg-neutral-950">
+          <p class="text-sm text-slate-500 dark:text-neutral-400">Money left</p>
+          <p class="mt-1 text-5xl font-semibold tracking-tight"
+             x-text="s.usd_left_total === null ? 'No credits yet' : fmt.usd(s.usd_left_total, 2)"></p>
+          <p x-show="s.usd_left_total === null" class="mt-2 text-sm text-slate-500 dark:text-neutral-400">
+            Add what you put on your provider's billing page on the <a href="/budget" class="underline">Budget</a> page.
+          </p>
+          <div class="mt-4 space-y-3">
+            <template x-for="p in s.providers.filter(p => p.usd_left !== null)" :key="p.provider">
+              <div>
+                <div class="flex justify-between text-sm">
+                  <span x-text="fmt.provider(p.provider)"></span>
+                  <span class="tabular"><span x-text="fmt.usd(p.usd_left, 2)"></span> of <span x-text="fmt.usd(p.credits_usd, 2)"></span>
+                    (<span x-text="fmt.pct(p.fraction_left)"></span> left)</span>
+                </div>
+                <div class="meter mt-1" :class="meterClass(p.fraction_left)" role="meter" aria-valuemin="0" aria-valuemax="100"
+                     :aria-valuenow="Math.round(Math.max(0, p.fraction_left) * 100)" :aria-label="p.provider + ' credits left'">
+                  <div :style="`width: ${Math.max(0, Math.min(1, p.fraction_left)) * 100}%`"></div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
+          <p class="text-sm text-slate-500 dark:text-neutral-400">SuJu's mood</p>
+          <p class="mt-1 text-3xl font-semibold capitalize" x-text="s.mood.mood"></p>
+          <p class="mt-1 text-sm text-slate-500 dark:text-neutral-400" x-text="s.mood.reason"></p>
+        </div>
+      </section>
+
+      {# ---- Stat tiles ---- #}
+      <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <p class="text-sm text-slate-500 dark:text-neutral-400">Spent today</p>
+          <p class="mt-1 text-2xl font-semibold" x-text="fmt.usd(s.today.total_cost_usd, 2)"></p>
+          <p class="text-xs text-slate-500 dark:text-neutral-400"><span x-text="fmt.num(s.today.messages)"></span> API calls · <span x-text="fmt.compact(s.today.tokens.total)"></span> tokens</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <p class="text-sm text-slate-500 dark:text-neutral-400">Burn rate</p>
+          <p class="mt-1 text-2xl font-semibold"><span x-text="fmt.usd(s.burn.per_day_usd ?? 0, 2)"></span><span class="text-base font-normal"> / day</span></p>
+          <p class="text-xs text-slate-500 dark:text-neutral-400 tabular">1 h <span x-text="fmt.usd(s.burn.last_1h_usd, 2)"></span> · 24 h <span x-text="fmt.usd(s.burn.last_24h_usd, 2)"></span> · 7 d <span x-text="fmt.usd(s.burn.last_7d_usd, 2)"></span></p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <p class="text-sm text-slate-500 dark:text-neutral-400">Credits last</p>
+          <template x-for="p in s.providers.filter(p => p.usd_left !== null)" :key="p.provider">
+            <p class="mt-1"><span class="text-2xl font-semibold" x-text="p.days_left === null ? 'no spend yet' : '~' + fmt.days(p.days_left)"></span>
+              <span class="text-xs text-slate-500 dark:text-neutral-400" x-text="fmt.provider(p.provider)"></span></p>
+          </template>
+          <p x-show="!s.providers.some(p => p.usd_left !== null)" class="mt-1 text-2xl font-semibold">-</p>
+          <p class="text-xs text-slate-500 dark:text-neutral-400">at the current pace</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <p class="text-sm text-slate-500 dark:text-neutral-400">≈ Prompts left</p>
+          <template x-for="p in s.providers.filter(p => p.prompts_left)" :key="p.provider">
+            <p class="mt-1"><span class="text-2xl font-semibold"><span x-text="fmt.compact(p.prompts_left.low)"></span>–<span x-text="fmt.compact(p.prompts_left.high)"></span></span>
+              <span class="text-xs text-slate-500 dark:text-neutral-400" x-text="fmt.provider(p.provider)"></span></p>
+          </template>
+          <p x-show="!s.providers.some(p => p.prompts_left)" class="mt-1 text-2xl font-semibold">-</p>
+          <p class="text-xs text-slate-500 dark:text-neutral-400">API calls like your last 7 days</p>
+        </div>
+      </section>
+
+      {# ---- Daily spend chart (+ the same numbers as a table) ---- #}
+      <section class="rounded-xl border border-slate-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
+        <div class="flex items-baseline justify-between gap-4">
+          <h2 class="font-semibold">Spend per day, last 14 days (USD)</h2>
+          <button type="button" class="text-sm text-slate-500 underline dark:text-neutral-400"
+                  @click="showTable = !showTable; if (!showTable) $nextTick(() => drawDailyChart($refs.chart, $refs.tip, s.daily))"
+                  x-text="showTable ? 'Show chart' : 'Show as table'"></button>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-neutral-400">Your local days. Usage that couldn't be priced isn't included.</p>
+        <div class="viz-root mt-3" x-show="!showTable">
+          <svg x-ref="chart" role="group" aria-label="Spend per day, last 14 days"></svg>
+          <div x-ref="tip" class="viz-tip" hidden></div>
+        </div>
+        <table x-show="showTable" class="mt-3 w-full text-sm">
+          <thead><tr class="text-left text-slate-500 dark:text-neutral-400"><th class="py-1">Day</th><th class="py-1 text-right">Spent</th></tr></thead>
+          <tbody>
+            <template x-for="d in s.daily" :key="d.day">
+              <tr class="border-t border-slate-100 dark:border-neutral-800"><td class="py-1" x-text="fmt.day(d.day)"></td><td class="py-1 text-right tabular" x-text="fmt.usd(d.cost_usd, 4)"></td></tr>
+            </template>
+          </tbody>
+        </table>
+      </section>
+
+      {# ---- Today by model / by token kind ---- #}
+      <section class="grid gap-4 lg:grid-cols-2">
+        <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
+          <h2 class="font-semibold">Today by model</h2>
+          <p x-show="s.today.messages === 0" class="mt-2 text-sm text-slate-500 dark:text-neutral-400">No usage recorded today.</p>
+          <table x-show="s.today.messages > 0" class="mt-3 w-full text-sm">
+            <thead><tr class="text-left text-slate-500 dark:text-neutral-400"><th class="py-1">Model</th><th class="py-1 text-right">Calls</th><th class="py-1 text-right">Cost</th></tr></thead>
+            <tbody>
+              <template x-for="m in s.today.by_model" :key="m.model">
+                <tr class="border-t border-slate-100 dark:border-neutral-800">
+                  <td class="py-1 font-mono text-xs" x-text="m.model"></td>
+                  <td class="py-1 text-right tabular" x-text="fmt.num(m.messages)"></td>
+                  <td class="py-1 text-right tabular" x-text="m.unpriced_messages === m.messages ? 'unknown' : fmt.usd(m.cost_usd)"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <p x-show="s.today.unpriced_messages > 0" role="alert" class="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+            ⚠ <span x-text="s.today.unpriced_messages"></span> call(s) couldn't be priced (<span x-text="s.today.unpriced_models.join(', ')"></span>).
+            Add the model to <code>config/prices.yaml</code>, then run <code>python -m app.cli reprice</code>.
+          </p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5 dark:border-neutral-800 dark:bg-neutral-950">
+          <h2 class="font-semibold">Today by token kind</h2>
+          <table class="mt-3 w-full text-sm">
+            <thead><tr class="text-left text-slate-500 dark:text-neutral-400"><th class="py-1">Kind</th><th class="py-1 text-right">Tokens</th><th class="py-1 text-right">Cost</th></tr></thead>
+            <tbody class="tabular">
+              <template x-for="row in [
+                  ['Input', s.today.tokens.input, s.today.cost_by_kind.input],
+                  ['Output (incl. thinking)', s.today.tokens.output, s.today.cost_by_kind.output],
+                  ['Cache write, 5 min', s.today.tokens.cache_write_5m, s.today.cost_by_kind.cache_write_5m],
+                  ['Cache write, 1 hour', s.today.tokens.cache_write_1h, s.today.cost_by_kind.cache_write_1h],
+                  ['Cache read', s.today.tokens.cache_read, s.today.cost_by_kind.cache_read]]" :key="row[0]">
+                <tr class="border-t border-slate-100 dark:border-neutral-800">
+                  <td class="py-1" x-text="row[0]"></td><td class="py-1 text-right" x-text="fmt.num(row[1])"></td><td class="py-1 text-right" x-text="fmt.usd(row[2])"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <p class="mt-3 text-sm text-slate-500 dark:text-neutral-400">
+            Prompt caching saved <span class="tabular" x-text="fmt.usd(s.today.cache_net_savings)"></span> net today
+            (<span x-text="fmt.usd(s.today.cache_read_savings)"></span> saved on reads, <span x-text="fmt.usd(s.today.cache_write_premium)"></span> extra on writes).
+          </p>
+        </div>
+      </section>
+    </div>
+  </template>
+</div>
+{% endblock %}

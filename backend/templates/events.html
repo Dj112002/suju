@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div x-data="events" x-cloak class="space-y-4">
+  <div>
+    <h1 class="text-xl font-semibold">Per-prompt costs</h1>
+    <p class="text-sm text-slate-500 dark:text-neutral-400">One row per API call, newest first. Only numbers are stored: never what you typed or what came back.</p>
+  </div>
+
+  <form class="flex flex-wrap items-end gap-3 text-sm" @submit.prevent="apply()">
+    <label>Provider
+      <select x-model="filters.provider" class="mt-1 block rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950">
+        <option value="">All</option><option value="anthropic">Anthropic</option><option value="openai">OpenAI</option>
+      </select>
+    </label>
+    <label>Model
+      <input x-model="filters.model" placeholder="e.g. claude-opus-5-5" class="mt-1 block rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950">
+    </label>
+    <label>Since (your day)
+      <input type="date" x-model="filters.since" class="mt-1 block rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950">
+    </label>
+    <button class="rounded-md bg-slate-900 px-3 py-1.5 text-white dark:bg-white dark:text-slate-900">Filter</button>
+  </form>
+
+  <p x-show="error" x-text="error" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200"></p>
+
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
+    <table class="w-full text-sm">
+      <thead class="text-left text-slate-500 dark:text-neutral-400">
+        <tr>
+          <th class="px-3 py-2">Time</th><th class="px-3 py-2">Model</th><th class="px-3 py-2">Project</th>
+          <th class="px-3 py-2 text-right">Input</th><th class="px-3 py-2 text-right">Output</th>
+          <th class="px-3 py-2 text-right">Cache write</th><th class="px-3 py-2 text-right">Cache read</th>
+          <th class="px-3 py-2 text-right">Cost</th>
+        </tr>
+      </thead>
+      <tbody class="tabular">
+        <template x-for="e in (page ? page.items : [])" :key="e.id">
+          <tr class="border-t border-slate-100 dark:border-neutral-800">
+            <td class="whitespace-nowrap px-3 py-1.5" x-text="fmt.time(e.ts)"></td>
+            <td class="px-3 py-1.5"><span class="font-mono text-xs" x-text="e.model"></span>
+              <span x-show="e.is_subagent" class="ml-1 rounded bg-slate-100 px-1 text-xs dark:bg-neutral-800">sub-agent</span>
+              <span x-show="e.speed === 'fast'" class="ml-1 rounded bg-slate-100 px-1 text-xs dark:bg-neutral-800">fast</span></td>
+            <td class="max-w-48 truncate px-3 py-1.5 text-xs" :title="e.project" x-text="e.project || '-'"></td>
+            <td class="px-3 py-1.5 text-right" x-text="fmt.num(e.input_tokens)"></td>
+            <td class="px-3 py-1.5 text-right" :title="e.thinking_tokens ? fmt.num(e.thinking_tokens) + ' thinking' : ''" x-text="fmt.num(e.output_tokens)"></td>
+            <td class="px-3 py-1.5 text-right" x-text="fmt.num(e.cache_write_5m + e.cache_write_1h)"></td>
+            <td class="px-3 py-1.5 text-right" x-text="fmt.num(e.cache_read)"></td>
+            <td class="px-3 py-1.5 text-right" :title="e.price_version ? 'prices ' + e.price_version : e.cost_status"
+                x-text="e.cost_usd === null ? '⚠ unknown' : fmt.usd(e.cost_usd)"></td>
+          </tr>
+        </template>
+        <tr x-show="page && page.items.length === 0"><td colspan="8" class="px-3 py-6 text-center text-slate-500">No usage found.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div x-show="page" class="flex items-center justify-between text-sm">
+    <span class="text-slate-500 dark:text-neutral-400"><span x-text="fmt.num(page?.total)"></span> calls · page <span x-text="page?.page"></span> of <span x-text="page?.pages"></span></span>
+    <div class="flex gap-2">
+      <button class="rounded-md border border-slate-300 px-3 py-1 disabled:opacity-40 dark:border-neutral-700" :disabled="pageNo <= 1" @click="go(pageNo - 1)">Newer</button>
+      <button class="rounded-md border border-slate-300 px-3 py-1 disabled:opacity-40 dark:border-neutral-700" :disabled="!page || pageNo >= page.pages" @click="go(pageNo + 1)">Older</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

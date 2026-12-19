@@ -1,0 +1,9 @@
+{
+  // Code that runs in the web page (the renderer): browser APIs only, no Node.js.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": []
+  },
+  "include": ["src/renderer", "src/shared"]
+}

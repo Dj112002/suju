@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <title>SuJu - Concept B: Token Bun</title>
+  <!-- Every part is its own named group so it can be rigged in Rive later. -->
+  <ellipse id="shadow" cx="150" cy="276" rx="60" ry="8" fill="#3A2418" opacity="0.14"/>
+  <g id="character">
+    <g id="ear_left">
+      <ellipse cx="116" cy="84" rx="17" ry="44" transform="rotate(-14 116 84)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+      <ellipse cx="117" cy="90" rx="7.5" ry="27" transform="rotate(-14 117 90)" fill="#FFA9A0"/>
+    </g>
+    <g id="ear_right">
+      <!-- tilted ear = playful; in Rive the ears show mood (perk up / droop) -->
+      <ellipse cx="190" cy="106" rx="17" ry="42" transform="rotate(48 190 106)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+      <ellipse cx="192" cy="106" rx="7.5" ry="25" transform="rotate(48 192 106)" fill="#FFA9A0"/>
+    </g>
+    <g id="body">
+      <path id="body_fill" d="M 66 192 C 66 112, 234 112, 234 192 C 234 246, 198 262, 150 262 C 102 262, 66 246, 66 192 Z" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse id="belly" cx="150" cy="222" rx="48" ry="30" fill="#FFF0E3"/>
+      <ellipse id="body_shine" cx="104" cy="150" rx="15" ry="7" transform="rotate(-40 104 150)" fill="#FFFFFF" opacity="0.7"/>
+    </g>
+    <g id="foot_left">
+      <ellipse cx="120" cy="262" rx="20" ry="11" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+    </g>
+    <g id="foot_right">
+      <ellipse cx="180" cy="262" rx="20" ry="11" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+    </g>
+    <g id="arm_left">
+      <ellipse cx="70" cy="212" rx="12" ry="17" transform="rotate(20 70 212)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+    </g>
+    <!-- Right hand proudly holds up a token coin -->
+    <g id="hand_right">
+      <g id="token">
+        <circle cx="243" cy="146" r="15" fill="#FFD166" stroke="#B9862A" stroke-width="4"/>
+        <circle cx="243" cy="146" r="7.5" fill="none" stroke="#B9862A" stroke-width="3"/>
+        <path d="M 234 139 Q 237 135 241 135" fill="none" stroke="#FFF4D2" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g id="arm_right">
+        <ellipse cx="229" cy="176" rx="12" ry="18" transform="rotate(-35 229 176)" fill="#FFCFA8" stroke="#5E3E30" stroke-width="5"/>
+      </g>
+    </g>
+    <g id="face">
+      <g id="eye_left">
+        <circle cx="124" cy="182" r="7.5" fill="#3B2620"/>
+        <circle cx="126.5" cy="179" r="2.6" fill="#FFFFFF"/>
+      </g>
+      <g id="eye_right">
+        <circle cx="176" cy="182" r="7.5" fill="#3B2620"/>
+        <circle cx="178.5" cy="179" r="2.6" fill="#FFFFFF"/>
+      </g>
+      <ellipse id="blush_left" cx="105" cy="199" rx="12" ry="7" fill="#FF8F8F" opacity="0.6"/>
+      <ellipse id="blush_right" cx="195" cy="199" rx="12" ry="7" fill="#FF8F8F" opacity="0.6"/>
+      <g id="mouth">
+        <path d="M 142 194 Q 150 206 158 194 Z" fill="#7A3434" stroke="#5E3E30" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="150" cy="200" rx="4" ry="2.4" fill="#FF8FA3"/>
+      </g>
+    </g>
+  </g>
+</svg>

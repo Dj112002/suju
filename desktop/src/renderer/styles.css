@@ -1,0 +1,186 @@
+/* SuJu desktop stage. The window itself is see-through: keep html/body transparent. */
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+/* SuJu's square box. Moved with transform (cheap, smooth). */
+#pet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+
+#suju-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0; /* hidden until Rive's start-up splash is over (see RIVE_TIMING.splashMs) */
+}
+#suju-canvas.ready {
+  opacity: 1;
+}
+
+/* ───────────── speech bubble ───────────── */
+#bubble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: 220px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #2b3040;
+  font-size: 13px;
+  line-height: 1.3;
+  box-shadow: 0 3px 12px rgba(20, 24, 40, 0.18);
+  opacity: 0;
+  transition: opacity 180ms ease;
+  pointer-events: none; /* never catches the mouse */
+  white-space: pre-wrap;
+}
+#bubble.visible {
+  opacity: 1;
+}
+
+/* ───────────── hover cost panel ───────────── */
+#panel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 250px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(24, 27, 38, 0.94);
+  color: #eef1f8;
+  font-size: 12px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease, visibility 0s linear 150ms;
+}
+#panel.visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 150ms ease;
+}
+
+#panel .row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0;
+}
+/* Normal mode hides the money rows (the [hidden] attribute must beat display: flex). */
+#panel [hidden] {
+  display: none !important;
+}
+#panel .companion {
+  margin: 8px 0 4px;
+  font-size: 13px;
+}
+#panel .header .title {
+  font-weight: 600;
+  font-size: 13px;
+}
+#panel .chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #3a4157;
+  font-size: 11px;
+}
+#panel .chip[data-mood='worried'] {
+  background: #7a5a1e;
+}
+#panel .chip[data-mood='broke'] {
+  background: #7a2e35;
+}
+#panel .chip[data-mood='surprised'] {
+  background: #2f5f8a;
+}
+#panel .chip[data-mood='sleepy'] {
+  background: #4a4366;
+}
+#panel .big {
+  font-size: 20px;
+  font-weight: 700;
+}
+#panel .muted,
+#panel .label {
+  color: #a7b0c4;
+}
+#panel .label.provider {
+  text-transform: capitalize; /* "anthropic" -> "Anthropic" (other labels are written as shown) */
+}
+#panel .speech {
+  display: none;
+  margin: 6px 0 2px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #2b3040;
+  font-size: 13px;
+  line-height: 1.3;
+}
+#panel .speech.visible {
+  display: block;
+}
+#panel .bar {
+  height: 6px;
+  border-radius: 3px;
+  background: #3a4157;
+  overflow: hidden;
+  margin: 2px 0 6px;
+}
+#panel .bar-fill {
+  height: 100%;
+  background: #6fcf97;
+}
+#panel .bar-fill[data-level='mid'] {
+  background: #f2c94c;
+}
+#panel .bar-fill[data-level='low'] {
+  background: #eb5757;
+}
+#panel .providers {
+  border-top: 1px solid #3a4157;
+  margin-top: 6px;
+  padding-top: 4px;
+}
+#panel .footer {
+  margin-top: 8px;
+}
+#panel .pin {
+  border: none;
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: #3a4157;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+#panel .pin:hover {
+  background: #4b5470;
+}
+#panel .source {
+  color: #a7b0c4;
+  font-size: 11px;
+}
+#panel .source[data-status='offline'] {
+  color: #eb8a8a;
+}
+#panel .source[data-status='live'] {
+  color: #6fcf97;
+}

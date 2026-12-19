@@ -1,0 +1,4 @@
+# Build tool for the bundled backend inside SuJu.app (desktop: npm run package).
+# Exact version from the real install.
+-r requirements.txt
+pyinstaller==6.22.3

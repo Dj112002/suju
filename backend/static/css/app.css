@@ -1,0 +1,54 @@
+/* SuJu dashboard: the few styles Tailwind classes don't cover (chart, meters). */
+
+[x-cloak] { display: none !important; }
+
+:root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e5e5e5;
+  --series-1: #257de0;       /* chart bars (validated single-series blue) */
+  --meter-track: #cce3fd;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #333333;
+    --series-1: #338ced;
+    --meter-track: #0e3d7e;
+  }
+}
+
+/* Chart */
+.viz-root { position: relative; }
+.viz-root svg { width: 100%; height: auto; display: block; overflow: visible; }
+.viz-grid { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.viz-axis { stroke: var(--text-secondary); stroke-width: 1; shape-rendering: crispEdges; }
+.viz-bar { fill: var(--series-1); }
+.viz-tick { fill: var(--text-secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+.viz-label { fill: var(--text-primary); font-size: 12px; font-weight: 600; }
+.viz-hit { fill: transparent; outline: none; cursor: default; }
+.viz-hit:focus-visible { stroke: var(--series-1); stroke-width: 2; }
+.viz-tip {
+  position: absolute; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+  background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--grid);
+  border-radius: 6px; padding: 4px 8px; font-size: 12px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+.viz-tip span { color: var(--text-secondary); }
+
+/* Budget meter: fill = how much is left, colour = severity (always shown with text) */
+.meter { height: 8px; border-radius: 999px; background: var(--meter-track); overflow: hidden; }
+.meter > div { height: 100%; border-radius: 999px; }
+.meter-ok > div { background: var(--good); }
+.meter-warning > div { background: var(--warning); }
+.meter-critical > div { background: var(--critical); }
+.meter-none > div { background: transparent; }
+
+.tabular { font-variant-numeric: tabular-nums; }

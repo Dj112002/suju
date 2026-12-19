@@ -1,0 +1,13 @@
+# Tool settings only (ruff + pytest). Dependencies live in requirements*.txt.
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+# E/F = pyflakes + pycodestyle, I = import sorting, B = common bugs, UP = modern syntax
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

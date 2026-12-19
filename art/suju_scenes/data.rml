@@ -1,0 +1,15 @@
+<Rive version="1" kind="fragment">
+    <!-- ============================================================
+         DATA shared by every Scene_* artboard.
+         charging : true  -> a soft glow breathes along the floor
+         level    : 0..1  -> how wide that glow spreads (battery level)
+         ============================================================ -->
+    <ViewModel defaultInstanceId="0:910" name="Scene" id="0:900">
+        <ViewModelPropertyBoolean name="charging" id="0:901"/>
+        <ViewModelPropertyNumber name="level" id="0:902"/>
+        <ViewModelInstance exports="true" name="Default" id="0:910">
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="0:901"/>
+            <ViewModelInstanceNumber propertyValue="1" viewModelPropertyId="0:902"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

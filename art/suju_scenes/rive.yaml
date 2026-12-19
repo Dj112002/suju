@@ -1,0 +1,5 @@
+name: suju_scenes
+main: Scene_midnight
+logs:
+  file: build/rive.log
+  problems: build/problems.log

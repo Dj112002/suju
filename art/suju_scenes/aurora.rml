@@ -1,0 +1,425 @@
+<Rive version="1" kind="fragment">
+    <!-- ================================================================
+         SCENE: AURORA
+         Dark polar sky, two slow green ribbons edged with violet (each
+         ribbon is one curve with three feathered strokes; its vertices
+         ripple), snowy hills with pines, drifting mist.
+         Draw order: FIRST declared paints ON TOP.
+         ================================================================ -->
+    <Artboard defaultStateMachineId="4:2" viewModelId="0:900" viewModelInstanceId="0:910" styleId="4:9" clip="true" x="0" y="1560" width="900" height="420" name="Scene_aurora" id="4:1">
+        <LayoutComponentStyle name="Artboard Style" id="4:9"/>
+
+        <!-- ---------- charging glow along the floor (driven by data) ---------- -->
+        <Node x="450" y="406" opacity="0" name="ChargeGlow" id="4:120">
+            <DataBindContext sourcePathIds="0:900-0:902" propertyKey="16"/>
+            <Shape name="Glow wide">
+                <Ellipse width="740" height="34" name="Path"/>
+                <Fill fillRule="clockwise" name="Fill"><SolidColor colorValue="7A6FE8C0" name="Color"/><Feather strength="22" name="Feather"/></Fill>
+            </Shape>
+            <Shape y="3" name="Glow core">
+                <Ellipse width="500" height="8" name="Path"/>
+                <Fill fillRule="clockwise" name="Fill"><SolidColor colorValue="90A0F4D8" name="Color"/><Feather strength="8" name="Feather"/></Fill>
+            </Shape>
+        </Node>
+
+        <!-- ---------- snow glints on the floor ---------- -->
+        <Node name="Snow glints" id="4:110">
+            <Shape x="180" y="392"><Ellipse width="1.6" height="1.6"/><Fill><SolidColor colorValue="FFDDEBFF"/></Fill></Shape>
+            <Shape x="352" y="404"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFDDEBFF"/></Fill></Shape>
+            <Shape x="514" y="386"><Ellipse width="1.6" height="1.6"/><Fill><SolidColor colorValue="FFDDEBFF"/></Fill></Shape>
+            <Shape x="660" y="410"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFDDEBFF"/></Fill></Shape>
+            <Shape x="770" y="390"><Ellipse width="1.6" height="1.6"/><Fill><SolidColor colorValue="FFDDEBFF"/></Fill></Shape>
+            <Shape x="96" y="408"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFDDEBFF"/></Fill></Shape>
+        </Node>
+
+        <!-- ---------- mist drifting over the snow ---------- -->
+        <Shape x="450" y="356" opacity="0.8" name="Mist" id="4:111">
+            <Ellipse width="1000" height="34" name="Path"/>
+            <Fill fillRule="clockwise" name="Fill"><SolidColor colorValue="2E9CC4DC" name="Color"/><Feather strength="18" name="Feather"/></Fill>
+        </Shape>
+
+        <!-- ---------- aurora reflection on the snow ---------- -->
+        <Shape x="470" y="378" opacity="0.6" name="Snow reflection" id="4:112">
+            <Ellipse width="620" height="26" name="Path"/>
+            <Fill fillRule="clockwise" name="Fill"><SolidColor colorValue="3A4BE8A6" name="Color"/><Feather strength="18" name="Feather"/></Fill>
+        </Shape>
+
+        <!-- ---------- snowy floor ---------- -->
+        <Shape name="Snow floor">
+            <PointsPath isClosed="true" name="Path">
+                <StraightVertex x="-20" y="372"/>
+                <CubicMirroredVertex x="200" y="364" rotation="0" distance="80"/>
+                <CubicMirroredVertex x="460" y="371" rotation="0" distance="90"/>
+                <CubicMirroredVertex x="720" y="363" rotation="0" distance="80"/>
+                <StraightVertex x="920" y="369"/>
+                <StraightVertex x="920" y="440"/>
+                <StraightVertex x="-20" y="440"/>
+            </PointsPath>
+            <Fill name="Fill">
+                <LinearGradient startX="0" startY="362" endX="0" endY="420" name="Gradient">
+                    <GradientStop colorValue="FF23324A" position="0"/>
+                    <GradientStop colorValue="FF172234" position="0.5"/>
+                    <GradientStop colorValue="FF0E1522" position="1"/>
+                </LinearGradient>
+            </Fill>
+            <Stroke thickness="1.2" name="Rim">
+                <SolidColor colorValue="40A8D8E0" name="Color"/>
+            </Stroke>
+        </Shape>
+
+        <!-- ---------- pines on the far snow ---------- -->
+        <Node name="Pines">
+            <Shape x="70" y="352" scaleX="1.2" scaleY="1.3">
+                <Triangle y="0" width="20" height="18" originY="1"/><Triangle y="-9" width="16" height="15" originY="1"/><Triangle y="-17" width="11" height="13" originY="1"/>
+                <Fill><SolidColor colorValue="FF08101B"/></Fill>
+            </Shape>
+            <Shape x="94" y="350" scaleX="0.9" scaleY="1">
+                <Triangle y="0" width="20" height="18" originY="1"/><Triangle y="-9" width="16" height="15" originY="1"/><Triangle y="-17" width="11" height="13" originY="1"/>
+                <Fill><SolidColor colorValue="FF0A1320"/></Fill>
+            </Shape>
+            <Shape x="150" y="348" scaleX="0.7" scaleY="0.8">
+                <Triangle y="0" width="20" height="18" originY="1"/><Triangle y="-9" width="16" height="15" originY="1"/><Triangle y="-17" width="11" height="13" originY="1"/>
+                <Fill><SolidColor colorValue="FF0C1624"/></Fill>
+            </Shape>
+            <Shape x="740" y="346" scaleX="0.8" scaleY="0.9">
+                <Triangle y="0" width="20" height="18" originY="1"/><Triangle y="-9" width="16" height="15" originY="1"/><Triangle y="-17" width="11" height="13" originY="1"/>
+                <Fill><SolidColor colorValue="FF0C1624"/></Fill>
+            </Shape>
+            <Shape x="808" y="350" scaleX="1.3" scaleY="1.4">
+                <Triangle y="0" width="20" height="18" originY="1"/><Triangle y="-9" width="16" height="15" originY="1"/><Triangle y="-17" width="11" height="13" originY="1"/>
+                <Fill><SolidColor colorValue="FF08101B"/></Fill>
+            </Shape>
+            <Shape x="834" y="352" scaleX="1" scaleY="1.1">
+                <Triangle y="0" width="20" height="18" originY="1"/><Triangle y="-9" width="16" height="15" originY="1"/><Triangle y="-17" width="11" height="13" originY="1"/>
+                <Fill><SolidColor colorValue="FF0A1320"/></Fill>
+            </Shape>
+        </Node>
+
+        <!-- ---------- far snow hills ---------- -->
+        <Shape name="Far snow">
+            <PointsPath isClosed="true" name="Path">
+                <StraightVertex x="-20" y="350"/>
+                <CubicMirroredVertex x="100" y="338" rotation="0" distance="50"/>
+                <CubicMirroredVertex x="300" y="354" rotation="0" distance="80"/>
+                <CubicMirroredVertex x="560" y="344" rotation="0" distance="90"/>
+                <CubicMirroredVertex x="800" y="334" rotation="0" distance="70"/>
+                <StraightVertex x="920" y="346"/>
+                <StraightVertex x="920" y="400"/>
+                <StraightVertex x="-20" y="400"/>
+            </PointsPath>
+            <Fill name="Fill">
+                <LinearGradient startX="0" startY="334" endX="0" endY="372" name="Gradient">
+                    <GradientStop colorValue="FF26364F" position="0"/>
+                    <GradientStop colorValue="FF1B283C" position="1"/>
+                </LinearGradient>
+            </Fill>
+            <Stroke thickness="1" name="Rim"><SolidColor colorValue="388FC8D8" name="Color"/></Stroke>
+        </Shape>
+
+        <!-- ---------- aurora ribbon 1: one long arc, high on both sides,
+             dipping softly below the clock in the middle ---------- -->
+        <Node opacity="0.55" name="Ribbon 1" id="4:101">
+            <Shape name="Curve">
+                <PointsPath isClosed="false" name="Path">
+                    <StraightVertex x="-60" y="182"/>
+                    <CubicMirroredVertex x="150" y="132" rotation="0.07" distance="60" id="4:130"/>
+                    <CubicMirroredVertex x="320" y="200" rotation="0.3" distance="60" id="4:131"/>
+                    <CubicMirroredVertex x="470" y="232" rotation="0" distance="55" id="4:132"/>
+                    <CubicMirroredVertex x="620" y="200" rotation="-0.4" distance="55" id="4:133"/>
+                    <CubicMirroredVertex x="770" y="126" rotation="-0.42" distance="55" id="4:134"/>
+                    <StraightVertex x="960" y="84"/>
+                </PointsPath>
+                <Stroke thickness="64" cap="round" join="round" name="Violet veil">
+                    <SolidColor colorValue="808A63E8" name="Color"/>
+                    <Feather strength="34" offsetY="-34" name="Feather"/>
+                </Stroke>
+                <Stroke thickness="26" cap="round" join="round" name="Green curtain">
+                    <SolidColor colorValue="B048E0A0" name="Color"/>
+                    <Feather strength="16" offsetY="-7" name="Feather"/>
+                </Stroke>
+                <Stroke thickness="5" cap="round" join="round" name="Soft lower edge">
+                    <SolidColor colorValue="7096F5C8" name="Color"/>
+                    <Feather strength="6" name="Feather"/>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- ---------- aurora ribbon 2: a fainter curtain further away ---------- -->
+        <Node opacity="0.3" name="Ribbon 2" id="4:102">
+            <Shape name="Curve">
+                <PointsPath isClosed="false" name="Path">
+                    <StraightVertex x="360" y="300"/>
+                    <CubicMirroredVertex x="600" y="250" rotation="-0.36" distance="70" id="4:135"/>
+                    <CubicMirroredVertex x="810" y="176" rotation="-0.3" distance="60"/>
+                    <StraightVertex x="960" y="150"/>
+                </PointsPath>
+                <Stroke thickness="54" cap="round" join="round" name="Violet veil">
+                    <SolidColor colorValue="809A6BF0" name="Color"/>
+                    <Feather strength="30" offsetY="-30" name="Feather"/>
+                </Stroke>
+                <Stroke thickness="22" cap="round" join="round" name="Green curtain">
+                    <SolidColor colorValue="B040D8B0" name="Color"/>
+                    <Feather strength="16" offsetY="-6" name="Feather"/>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- ---------- faint high wisp (top-left) ---------- -->
+        <Node opacity="0.25" name="Wisp" id="4:103">
+            <Shape name="Curve">
+                <PointsPath isClosed="false" name="Path">
+                    <StraightVertex x="30" y="96"/>
+                    <CubicMirroredVertex x="130" y="70" rotation="0.05" distance="40" id="4:136"/>
+                    <StraightVertex x="230" y="92"/>
+                </PointsPath>
+                <Stroke thickness="22" cap="round" name="Veil">
+                    <SolidColor colorValue="908A63E8" name="Color"/>
+                    <Feather strength="14" offsetY="-10" name="Feather"/>
+                </Stroke>
+                <Stroke thickness="8" cap="round" name="Green">
+                    <SolidColor colorValue="9048E0A0" name="Color"/>
+                    <Feather strength="6" name="Feather"/>
+                </Stroke>
+            </Shape>
+        </Node>
+
+        <!-- ---------- stars ---------- -->
+        <Node name="Stars A" id="4:104">
+            <Shape x="62" y="40" opacity="0.8"><Ellipse width="2" height="2"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="210" y="36" opacity="0.7"><Ellipse width="1.6" height="1.6"/><Fill><SolidColor colorValue="FFCFE0FF"/></Fill></Shape>
+            <Shape x="96" y="230" opacity="0.6"><Ellipse width="1.6" height="1.6"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="250" y="270" opacity="0.6"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="690" y="40" opacity="0.8"><Ellipse width="2" height="2"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="860" y="200" opacity="0.6"><Ellipse width="1.6" height="1.6"/><Fill><SolidColor colorValue="FFCFE0FF"/></Fill></Shape>
+            <Shape x="560" y="300" opacity="0.5"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="770" y="260" opacity="0.6"><Ellipse width="1.6" height="1.6"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="40" y="300" opacity="0.5"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="380" y="290" opacity="0.5"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFCFE0FF"/></Fill></Shape>
+        </Node>
+        <Node name="Stars B" id="4:105">
+            <Shape x="140" y="20" opacity="0.6"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="30" y="150" opacity="0.7"><Ellipse width="1.8" height="1.8"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="180" y="250" opacity="0.5"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFCFE0FF"/></Fill></Shape>
+            <Shape x="830" y="30" opacity="0.7"><Ellipse width="1.8" height="1.8"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="880" y="140" opacity="0.6"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="700" y="300" opacity="0.5"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="470" y="310" opacity="0.4"><Ellipse width="1.2" height="1.2"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="760" y="76" opacity="0.6"><Ellipse width="1.4" height="1.4"/><Fill><SolidColor colorValue="FFCFE0FF"/></Fill></Shape>
+            <Shape x="300" y="320" opacity="0.4"><Ellipse width="1.2" height="1.2"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+        </Node>
+        <Node opacity="0.4" name="Stars clock zone">
+            <Shape x="300" y="50"><Ellipse width="1.2" height="1.2"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="420" y="30"><Ellipse width="1.2" height="1.2"/><Fill><SolidColor colorValue="FFCFE0FF"/></Fill></Shape>
+            <Shape x="520" y="110"><Ellipse width="1.2" height="1.2"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="600" y="56"><Ellipse width="1.2" height="1.2"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+            <Shape x="360" y="130"><Ellipse width="1" height="1"/><Fill><SolidColor colorValue="FFFFFFFF"/></Fill></Shape>
+        </Node>
+
+        <!-- ---------- polar sky ---------- -->
+        <Shape name="Sky">
+            <Rectangle width="900" height="420" originX="0" originY="0" name="Path"/>
+            <Fill name="Fill">
+                <LinearGradient startX="0" startY="0" endX="0" endY="360" name="Gradient">
+                    <GradientStop colorValue="FF04080F" position="0"/>
+                    <GradientStop colorValue="FF08121F" position="0.5"/>
+                    <GradientStop colorValue="FF0E1C2C" position="0.85"/>
+                    <GradientStop colorValue="FF132638" position="1"/>
+                </LinearGradient>
+            </Fill>
+        </Shape>
+
+        <!-- ================================================================ -->
+        <StateMachine name="Scene" id="4:2">
+            <StateMachineLayer name="Ribbons" id="4:3">
+                <AnyState x="360" y="-120"/>
+                <ExitState x="560" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="4:20"/></EntryState>
+                <AnimationState x="160" y="0" animationId="4:50" id="4:20"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="Stars and mist" id="4:4">
+                <AnyState x="360" y="-120"/>
+                <ExitState x="560" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="4:21"/></EntryState>
+                <AnimationState x="160" y="0" animationId="4:51" id="4:21"/>
+            </StateMachineLayer>
+            <StateMachineLayer name="Charge" id="4:7">
+                <AnyState x="560" y="-120"/>
+                <ExitState x="760" y="-120"/>
+                <EntryState x="0" y="0"><StateTransition stateToId="4:24"/></EntryState>
+                <AnimationState x="160" y="0" animationId="4:54" id="4:24">
+                    <StateTransition stateToId="4:25" duration="900">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:900-0:901" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="true"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+                <AnimationState x="360" y="100" animationId="4:55" id="4:25">
+                    <StateTransition stateToId="4:24" duration="900">
+                        <TransitionViewModelCondition>
+                            <TransitionPropertyViewModelComparator>
+                                <BindablePropertyBoolean><DataBindContext sourcePathIds="0:900-0:901" propertyKey="634"/></BindablePropertyBoolean>
+                            </TransitionPropertyViewModelComparator>
+                            <TransitionValueBooleanComparator value="false"/>
+                        </TransitionViewModelCondition>
+                    </StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- Ribbons: the curve points ripple up and down and the ribbons
+             swell and fade, all inside one calm 18 s loop -->
+        <LinearAnimation loopValue="loop" duration="1080" name="Ribbons" id="4:50">
+            <KeyedObject objectId="4:130">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="136" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="118" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="136" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:131">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="196" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="212" frame="360" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="184" frame="760" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="196" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:132">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="240" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="226" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="240" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:133">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="200" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="186" frame="420" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="212" frame="840" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="200" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:134">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="126" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="142" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="126" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:135">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="250" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="238" frame="300" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="262" frame="780" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="250" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:136">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="70" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="80" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="70" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:101">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.55" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.75" frame="360" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.4" frame="800" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.55" frame="1080"/>
+                </KeyedProperty>
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="14" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:102">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.3" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.2" frame="420" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.42" frame="820" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.3" frame="1080"/>
+                </KeyedProperty>
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="0" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-12" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:103">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.35" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.15" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.35" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:112">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.6" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.85" frame="360" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.45" frame="800" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.6" frame="1080"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <!-- Stars twinkle, snow glints, mist drifts (12 s loop) -->
+        <LinearAnimation loopValue="loop" duration="720" name="Stars and mist" id="4:51">
+            <KeyedObject objectId="4:104">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.4" frame="360" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="720"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:105">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.4" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="240" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.5" frame="540" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.4" frame="720"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:110">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.2" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.8" frame="180" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.2" frame="420" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.6" frame="600" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.2" frame="720"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="4:111">
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="450" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="480" frame="360" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="450" frame="720"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.8" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.55" frame="360" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.8" frame="720"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="loop" duration="60" name="Glow off" id="4:54">
+            <KeyedObject objectId="4:120">
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="240" name="Glow on" id="4:55">
+            <KeyedObject objectId="4:120">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0.55" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.55" frame="240"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

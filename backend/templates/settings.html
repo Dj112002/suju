@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<div x-data="settings" x-cloak class="space-y-6">
+  <h1 class="text-xl font-semibold">Settings</h1>
+  <p x-show="error" x-text="error" role="alert" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200"></p>
+
+  <template x-if="s && presets">
+    <form class="space-y-6" @submit.prevent="save()">
+      {# ---- Choose SuJu's colour (section 4.4) ---- #}
+      <section class="grid gap-6 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-[auto_1fr] dark:border-neutral-800 dark:bg-neutral-950">
+        {# Simple stand-in for the Rive kitten, just to preview the colours. #}
+        <svg viewBox="0 0 120 110" class="h-40 w-44" role="img" aria-label="Preview of SuJu's colours">
+          <path d="M22 44 L30 8 L52 30 Z" :fill="preview.fur"/>
+          <path d="M98 44 L90 8 L68 30 Z" :fill="preview.fur"/>
+          <path d="M29 36 L32 17 L45 30 Z" fill="#f4b6c2"/>
+          <path d="M91 36 L88 17 L75 30 Z" fill="#f4b6c2"/>
+          <ellipse cx="60" cy="62" rx="44" ry="38" :fill="preview.fur"/>
+          <ellipse cx="60" cy="86" rx="40" ry="14" :fill="preview.shade"/>
+          <path d="M50 28 l2 9 M60 26 v10 M70 28 l-2 9" :stroke="preview.shade" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="60" cy="76" rx="16" ry="11" fill="#fbf3ea"/>
+          <circle cx="42" cy="60" r="9" :fill="preview.eye"/>
+          <circle cx="78" cy="60" r="9" :fill="preview.eye"/>
+          <circle cx="45" cy="57" r="3" fill="#fff"/><circle cx="81" cy="57" r="3" fill="#fff"/>
+          <path d="M56 72 h8 l-4 4 z" fill="#e88ca0"/>
+          <circle cx="32" cy="74" r="5" fill="#f7b3c0" opacity="0.6"/><circle cx="88" cy="74" r="5" fill="#f7b3c0" opacity="0.6"/>
+        </svg>
+        <div class="space-y-4 text-sm">
+          <fieldset>
+            <legend class="font-medium">Coat</legend>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <template x-for="c in presets.coats" :key="c.id">
+                <label class="flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1"
+                       :class="s.coat === c.id ? 'border-slate-900 dark:border-white' : 'border-slate-200 dark:border-neutral-700'">
+                  <input type="radio" class="sr-only" name="coat" :value="c.id" x-model="s.coat">
+                  <span class="inline-block h-4 w-4 rounded-full border border-black/10" :style="`background:${fmt.argb(c.furColor)}`"></span>
+                  <span x-text="c.label"></span>
+                </label>
+              </template>
+              <label class="flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1"
+                     :class="s.coat === 'custom' ? 'border-slate-900 dark:border-white' : 'border-slate-200 dark:border-neutral-700'">
+                <input type="radio" class="sr-only" name="coat" value="custom" x-model="s.coat"> Custom…
+              </label>
+            </div>
+            <div x-show="s.coat === 'custom'" class="mt-2 flex gap-4">
+              <label class="flex items-center gap-2">Fur <input type="color" x-model="pick.fur"></label>
+              <label class="flex items-center gap-2">Shading <input type="color" x-model="pick.shade"></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend class="font-medium">Eyes</legend>
+            <div class="mt-2 flex flex-wrap gap-2">
+              <template x-for="e in presets.eyes" :key="e.id">
+                <label class="flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1"
+                       :class="s.eyes === e.id ? 'border-slate-900 dark:border-white' : 'border-slate-200 dark:border-neutral-700'">
+                  <input type="radio" class="sr-only" name="eyes" :value="e.id" x-model="s.eyes">
+                  <span class="inline-block h-4 w-4 rounded-full border border-black/10" :style="`background:${fmt.argb(e.eyeColor)}`"></span>
+                  <span x-text="e.label"></span>
+                </label>
+              </template>
+              <label class="flex cursor-pointer items-center gap-2 rounded-md border px-2 py-1"
+                     :class="s.eyes === 'custom' ? 'border-slate-900 dark:border-white' : 'border-slate-200 dark:border-neutral-700'">
+                <input type="radio" class="sr-only" name="eyes" value="custom" x-model="s.eyes"> Custom…
+              </label>
+            </div>
+            <label x-show="s.eyes === 'custom'" class="mt-2 flex items-center gap-2">Eye colour <input type="color" x-model="pick.eye"></label>
+          </fieldset>
+        </div>
+      </section>
+
+      {# ---- Mode, quiet hours, movement ---- #}
+      <section class="grid gap-6 rounded-xl border border-slate-200 bg-white p-5 text-sm md:grid-cols-3 dark:border-neutral-800 dark:bg-neutral-950">
+        <fieldset>
+          <legend class="font-medium">Mode</legend>
+          <label class="mt-2 flex items-center gap-2"><input type="radio" value="normal" x-model="s.mode"> Normal (just a companion)</label>
+          <label class="mt-1 flex items-center gap-2"><input type="radio" value="developer" x-model="s.mode"> Developer (cost tracking)</label>
+        </fieldset>
+        <fieldset>
+          <legend class="font-medium">Quiet hours</legend>
+          <label class="mt-2 flex items-center gap-2"><input type="checkbox" x-model="s.quiet_hours.enabled"> SuJu sleeps and stays quiet</label>
+          <div class="mt-2 flex items-center gap-2">
+            <input type="time" x-model="s.quiet_hours.start" class="rounded-md border border-slate-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-950">
+            to
+            <input type="time" x-model="s.quiet_hours.end" class="rounded-md border border-slate-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-950">
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="font-medium">Movement</legend>
+          <label class="mt-2 flex items-center gap-2"><input type="checkbox" x-model="s.wander"> Wander around the screen</label>
+          <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">Pinning is done by dragging SuJu on the desktop.</p>
+        </fieldset>
+      </section>
+
+      {# ---- Message categories (section 4.7) ---- #}
+      <section class="rounded-xl border border-slate-200 bg-white p-5 text-sm dark:border-neutral-800 dark:bg-neutral-950">
+        <h2 class="font-medium">What SuJu talks about</h2>
+        <div class="mt-2 grid gap-1 sm:grid-cols-3 lg:grid-cols-5">
+          <template x-for="(on, name) in s.message_categories" :key="name">
+            <label class="flex items-center gap-2"><input type="checkbox" x-model="s.message_categories[name]"> <span x-text="label(name)"></span></label>
+          </template>
+        </div>
+      </section>
+
+      <div class="flex items-center gap-3">
+        <button class="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white dark:bg-white dark:text-slate-900">Save settings</button>
+        <span x-show="message" x-text="message" role="status" class="text-sm text-green-700 dark:text-green-300"></span>
+      </div>
+    </form>
+  </template>
+
+  {# ---- Change password (its own small form; other browsers get logged out) ---- #}
+  <section x-data="changePassword" class="rounded-xl border border-slate-200 bg-white p-5 text-sm dark:border-neutral-800 dark:bg-neutral-950">
+    <h2 class="font-medium">Change password</h2>
+    <p class="text-slate-500 dark:text-neutral-400">You stay logged in here; other browsers are logged out.</p>
+    <form class="mt-3 grid gap-3 sm:grid-cols-4 sm:items-end" @submit.prevent="submit()">
+      <label>Current password
+        <input type="password" x-model="current" required maxlength="1024" autocomplete="current-password"
+               class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950"></label>
+      <label>New password
+        <input type="password" x-model="next" required minlength="8" maxlength="1024" autocomplete="new-password"
+               class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950"></label>
+      <label>New password again
+        <input type="password" x-model="again" required minlength="8" maxlength="1024" autocomplete="new-password"
+               class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950"></label>
+      <button :disabled="busy" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-slate-900">Change password</button>
+    </form>
+    <p x-show="error" x-text="error" role="alert" class="mt-3 text-red-700 dark:text-red-300"></p>
+    <p x-show="message" x-text="message" role="status" class="mt-3 text-green-700 dark:text-green-300"></p>
+  </section>
+
+  {# ---- Password reset email (your own Gmail; app/auth/mailer.py) ---- #}
+  <section x-data="resetEmail" class="rounded-xl border border-slate-200 bg-white p-5 text-sm dark:border-neutral-800 dark:bg-neutral-950">
+    <h2 class="font-medium">Password reset email (optional)</h2>
+    <p class="text-slate-500 dark:text-neutral-400">
+      So "Forgot password?" can email you a code. Uses your own Gmail with an <strong>app password</strong>
+      (Google Account → Security → 2-Step Verification → App passwords; 16 letters, not your normal password).
+      Both are kept in the macOS Keychain; the app password is never shown again.
+    </p>
+    <p class="mt-2" x-show="configured">Set up for <span class="font-medium" x-text="address"></span>.</p>
+    <form class="mt-3 grid gap-3 sm:grid-cols-3 sm:items-end" @submit.prevent="save()">
+      <label>Gmail address
+        <input type="email" x-model="form.address" required maxlength="254" autocomplete="email" placeholder="you@gmail.com"
+               class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950"></label>
+      <label>App password
+        <input type="password" x-model="form.app_password" required minlength="8" maxlength="64" autocomplete="off" placeholder="abcd efgh ijkl mnop"
+               class="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-950"></label>
+      <button :disabled="busy" class="rounded-md bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50 dark:bg-white dark:text-slate-900">Save</button>
+    </form>
+    <div class="mt-3 flex gap-3" x-show="configured">
+      <button type="button" :disabled="busy" @click="test()" class="rounded-md border border-slate-300 px-3 py-1.5 disabled:opacity-50 dark:border-neutral-700">Send test email</button>
+      <button type="button" :disabled="busy" @click="remove()" class="rounded-md border border-slate-300 px-3 py-1.5 text-red-700 disabled:opacity-50 dark:border-neutral-700 dark:text-red-300">Remove</button>
+    </div>
+    <p x-show="error" x-text="error" role="alert" class="mt-3 text-red-700 dark:text-red-300"></p>
+    <p x-show="message" x-text="message" role="status" class="mt-3 text-green-700 dark:text-green-300"></p>
+  </section>
+</div>
+{% endblock %}

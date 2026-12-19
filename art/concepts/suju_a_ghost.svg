@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" width="300" height="300">
+  <title>SuJu - Concept A: Ghost Mochi</title>
+  <!-- Every part is its own named group so it can be rigged in Rive later. -->
+  <ellipse id="shadow" cx="150" cy="278" rx="52" ry="8" fill="#2B2238" opacity="0.14"/>
+  <g id="character">
+    <!-- A little token coin that floats above SuJu's head like a halo -->
+    <g id="token">
+      <circle cx="150" cy="68" r="15" fill="#FFD166" stroke="#B9862A" stroke-width="4"/>
+      <circle cx="150" cy="68" r="7.5" fill="none" stroke="#B9862A" stroke-width="3"/>
+      <path d="M 141 61 Q 144 57 148 57" fill="none" stroke="#FFF4D2" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="body">
+      <path id="body_fill" d="M 72 170 C 72 82, 228 82, 228 170 L 228 236 Q 214 258 200 240 Q 187 256 175 240 Q 162 258 150 240 Q 138 258 125 240 Q 113 256 100 240 Q 86 258 72 236 Z" fill="#F4EFFF" stroke="#4A3B5C" stroke-width="5" stroke-linejoin="round"/>
+      <ellipse id="body_shine" cx="108" cy="122" rx="16" ry="8" transform="rotate(-38 108 122)" fill="#FFFFFF" opacity="0.95"/>
+      <path id="body_shade" d="M 212 132 C 222 158, 222 200, 216 230" fill="none" stroke="#DCD0F2" stroke-width="7" stroke-linecap="round"/>
+    </g>
+    <g id="arm_left">
+      <ellipse cx="70" cy="192" rx="15" ry="10" transform="rotate(-35 70 192)" fill="#F4EFFF" stroke="#4A3B5C" stroke-width="5"/>
+    </g>
+    <g id="arm_right">
+      <ellipse cx="230" cy="192" rx="15" ry="10" transform="rotate(35 230 192)" fill="#F4EFFF" stroke="#4A3B5C" stroke-width="5"/>
+    </g>
+    <g id="face">
+      <g id="eye_left">
+        <ellipse cx="124" cy="158" rx="8.5" ry="11.5" fill="#2E2440"/>
+        <circle cx="127" cy="153" r="3.2" fill="#FFFFFF"/>
+      </g>
+      <g id="eye_right">
+        <ellipse cx="176" cy="158" rx="8.5" ry="11.5" fill="#2E2440"/>
+        <circle cx="179" cy="153" r="3.2" fill="#FFFFFF"/>
+      </g>
+      <ellipse id="blush_left" cx="103" cy="180" rx="13" ry="7.5" fill="#FF9EB5" opacity="0.75"/>
+      <ellipse id="blush_right" cx="197" cy="180" rx="13" ry="7.5" fill="#FF9EB5" opacity="0.75"/>
+      <path id="mouth" d="M 141 176 Q 145.5 182 150 176 Q 154.5 182 159 176" fill="none" stroke="#2E2440" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>

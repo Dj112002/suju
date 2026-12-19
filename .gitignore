@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.env
+*.db
+*.sqlite*
+/*.png
+# backend bundle (PyInstaller, backend/packaging/)
+/backend/build/
+/backend/dist/
+# your own reference screenshots (kept on your Mac, not in git)
+/references/

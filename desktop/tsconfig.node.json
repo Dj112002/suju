@@ -1,0 +1,10 @@
+{
+  // Code that runs in Node.js: the Electron main process, the preload,
+  // the data sources, the pure brain modules, the tests and the scripts.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"]
+  },
+  "include": ["src/main", "src/preload", "src/data", "src/shared", "tests", "vitest.config.mts"]
+}

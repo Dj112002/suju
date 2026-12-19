@@ -1,0 +1,25 @@
+# SuJu pet rules (Architecture.md sections 4.3 and 8).
+#
+# Mood thresholds used by the backend to pick SuJu's mood from your budget.
+# Fractions are 0..1 (0.40 = 40 % of your credits left). Every key is optional:
+# a missing key keeps the default written here.
+# Per-user choices (quiet hours, coat, eyes, ...) are saved in the database instead,
+# from the dashboard's Settings page.
+
+version: 1
+
+mood:
+  # happy when MORE than this fraction of credits is left
+  happy_above_fraction: 0.40
+  # broke when LESS than this fraction is left (worried in between)
+  broke_below_fraction: 0.10
+  # worried when, at the current pace, credits run out in less than this many days
+  worried_days_left: 1.0
+  # surprised when one prompt costs more than this many times your average...
+  surprised_multiple_of_average: 3.0
+  # ...or more than this many dollars
+  surprised_above_usd: 0.50
+  # how long "surprised" lasts before SuJu goes back to its normal mood
+  surprised_seconds: 4
+  # sleepy after this many minutes without any usage
+  sleepy_after_idle_minutes: 20
