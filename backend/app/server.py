@@ -15,11 +15,43 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import signal
 import sys
+import threading
+from collections.abc import Callable
 
 import uvicorn
 
 from app.web_settings import get_web_settings
+
+PARENT_CHECK_SECONDS = 2.0
+
+
+def exit_with_parent(
+    get_ppid: Callable[[], int] = os.getppid,
+    stop: Callable[[], None] = lambda: os.kill(os.getpid(), signal.SIGTERM),
+    every: float = PARENT_CHECK_SECONDS,
+    done: threading.Event | None = None,
+) -> threading.Thread:
+    """Stop the server when the program that started it is gone (the SuJu app).
+
+    When a parent process dies (Force Quit, crash), macOS hands its children to
+    launchd, so our parent id changes. Then we send ourselves SIGTERM, which uvicorn
+    handles as a normal shutdown. Turned on by SUJU_EXIT_WITH_PARENT=1 (the desktop app).
+    """
+    parent = get_ppid()
+    done = done or threading.Event()
+
+    def watch() -> None:
+        while not done.wait(every):
+            if get_ppid() != parent:
+                logging.getLogger(__name__).info("SuJu app is gone; stopping the server")
+                stop()
+                return
+
+    thread = threading.Thread(target=watch, name="exit-with-parent", daemon=True)
+    thread.start()
+    return thread
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -42,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     print(f"SuJu dashboard: http://{web.host}:{web.port}   (Ctrl+C to stop)")
+    if os.environ.get("SUJU_EXIT_WITH_PARENT") == "1":
+        exit_with_parent()
     uvicorn.run(
         "app.main:app",
         host=web.host,  # 127.0.0.1 only: other computers can't connect

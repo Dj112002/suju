@@ -379,5 +379,16 @@ app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () => {
   store?.flush();
   source?.stop();
+  backend?.stop();
 });
+// Closed from Terminal (pkill / kill) or by logging out: stop the backend we started too.
+// (Force Quit and crashes can't be caught here; the backend notices those itself:
+// backend/app/server.py exits when the app that started it is gone.)
+for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) {
+  process.on(signal, () => {
+    store?.flush();
+    backend?.stop();
+    app.exit(0);
+  });
+}
 

@@ -7,7 +7,8 @@ Electron + TypeScript + the Rive web runtime (WebGL2).
 > **SuJu shows your real numbers from the SuJu backend** (`backend/`). **The app starts the
 > backend by itself** (`src/main/backendProcess.ts`): if one is already running on port 8765 it
 > is used and left alone; otherwise SuJu starts `backend/.venv/bin/python -m app.server` (the
-> packaged app: its bundled copy) and stops it when you quit. Its output goes to
+> packaged app: its bundled copy) and stops it when you quit, also when SuJu is closed from
+> Terminal, force-quit or crashes (the backend then notices the app is gone). Its output goes to
 > `~/Library/Logs/SuJu/backend.log`. `SUJU_NO_BACKEND=1` turns this off. Made-up demo
 > data is still one click away in the menu (Data → Demo data).
 

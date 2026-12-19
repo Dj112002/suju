@@ -89,7 +89,8 @@ export class BackendProcess {
     const out = this.o.logTo ?? 'ignore';
     const child = this.o.spawn(cmd.command, cmd.args, {
       cwd: cmd.cwd,
-      env: { ...process.env, SUJU_PORT: String(this.o.port), PYTHONUNBUFFERED: '1' },
+      // SUJU_EXIT_WITH_PARENT: the backend stops by itself if SuJu is force-quit or crashes.
+      env: { ...process.env, SUJU_PORT: String(this.o.port), PYTHONUNBUFFERED: '1', SUJU_EXIT_WITH_PARENT: '1' },
       stdio: ['ignore', out, out],
     });
     this.child = child;

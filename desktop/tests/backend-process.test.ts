@@ -70,6 +70,7 @@ describe('BackendProcess', () => {
     const [command, args, options] = spawn.mock.calls[0] as unknown as [string, string[], { cwd: string; env: Record<string, string> }];
     expect([command, args, options.cwd]).toEqual([CMD.command, CMD.args, CMD.cwd]);
     expect(options.env.SUJU_PORT).toBe('8765');
+    expect(options.env.SUJU_EXIT_WITH_PARENT).toBe('1'); // stops itself if the app dies
     backend.stop();
     expect(children[0].kill).toHaveBeenCalledWith('SIGTERM');
     expect(backend.state).toBe('stopped');
