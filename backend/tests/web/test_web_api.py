@@ -1,6 +1,7 @@
 """The JSON API, the live stream, the dashboard pages and the optional-router loop."""
 
 import json
+import re
 import sys
 import types
 from datetime import date, datetime
@@ -272,7 +273,10 @@ def test_pages_render_without_cdns(auth_client, path):
     r = auth_client.get(path)
     assert r.status_code == 200
     assert "/static/vendor/alpinejs-" in r.text and "/static/vendor/tailwindcss-browser-" in r.text
-    assert "https://" not in r.text and "http://" not in r.text  # nothing loaded from outside
+    # Nothing is loaded from outside: no script/stylesheet/image points at another site.
+    # (Plain <a> links, like the developer credit in the footer, are allowed.)
+    assert not re.search(r'(src|<link[^>]*href)="https?://', r.text)
+    assert "Built by" in r.text and 'href="https://github.com/Dj112002"' in r.text
 
 
 def test_vendored_files_are_served(client):

@@ -2,6 +2,8 @@
 GET /api/estimate/models and GET /api/estimates. Runs against the full app (login, CSRF).
 """
 
+import re
+
 import pytest
 
 from tests.web.web_helpers import PASSWORD, USERNAME
@@ -32,7 +34,8 @@ def test_estimate_page_renders(auth_client):
     assert 'x-data="estimator"' in r.text
     # Its own script, loaded before Alpine.js so the component is registered in time.
     assert r.text.index("/static/js/estimate.js") < r.text.index("/static/vendor/alpinejs-")
-    assert "https://" not in r.text and "http://" not in r.text  # no CDNs
+    # No CDNs: nothing is loaded from another site (plain links, like the credit footer, are fine).
+    assert not re.search(r'(src|<link[^>]*href)="https?://', r.text)
     assert 'name="csrf-token" content=""' not in r.text  # POSTs get the CSRF token
     # Privacy: saving the text is an opt-in checkbox that starts unticked.
     assert "Also save the full text with this estimate" in r.text
