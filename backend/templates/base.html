@@ -6,7 +6,8 @@
   {# The fetch() helpers in static/js/api.js read this and send it as X-CSRF-Token. #}
   <meta name="csrf-token" content="{{ csrf_token or '' }}">
   <title>{{ title or "SuJu" }} · SuJu</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon/favicon-32.png">
+  <link rel="apple-touch-icon" href="/static/favicon/apple-touch-icon.png">
   <link rel="stylesheet" href="/static/css/app.css">
   {# Vendored copies (see README): nothing is loaded from the internet. #}
   <script src="{{ vendor.tailwind }}"></script>
@@ -16,7 +17,7 @@
   {% block page_scripts %}{% endblock %}
   <script src="{{ vendor.alpine }}" defer></script>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-neutral-900 dark:text-neutral-100">
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-neutral-900 dark:text-neutral-100">
   {% block header %}
   <header class="border-b border-slate-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
     <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
@@ -34,13 +35,13 @@
     </nav>
   </header>
   {% endblock %}
-  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
     {% block content %}{% endblock %}
   </main>
   {# Developer credit, shown on every page. External links open in the browser's new tab;
      "noopener noreferrer" stops the new page from controlling this one and from seeing which
      page the visitor came from. Links are not loads, so the Content-Security-Policy allows them. #}
-  <footer class="border-t border-slate-200 dark:border-neutral-800">
+  <footer class="border-t border-slate-200 bg-white/60 dark:border-neutral-800 dark:bg-neutral-950/60">
     <p class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-4 text-xs text-slate-500 sm:px-6 dark:text-neutral-400">
       <span>Built by <strong class="font-medium text-slate-700 dark:text-neutral-200">Junaid Aftab</strong></span>
       <span aria-hidden="true">·</span>

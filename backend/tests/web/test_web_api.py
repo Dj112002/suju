@@ -292,6 +292,21 @@ def test_vendored_files_are_served(client):
         assert client.get(path).status_code == 200, path
 
 
+def test_favicon_is_served_without_login(client):
+    r = client.get("/favicon.ico")  # browsers ask for this on their own
+    assert r.status_code == 200 and r.headers["content-type"].startswith("image/")
+    for path in ("/static/favicon/favicon-32.png", "/static/favicon/apple-touch-icon.png"):
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers["content-type"] == "image/png", path
+
+
+@pytest.mark.parametrize("path", ["/", "/events", "/budget", "/settings"])
+def test_pages_link_the_favicon(auth_client, path):
+    html = auth_client.get(path).text
+    assert 'rel="icon"' in html and 'href="/static/favicon/favicon-32.png"' in html
+    assert 'rel="apple-touch-icon"' in html
+
+
 def test_no_cdn_docs_pages(client):
     assert client.get("/docs").status_code == 404  # Swagger UI would load from a CDN
     assert client.get("/openapi.json").status_code == 200

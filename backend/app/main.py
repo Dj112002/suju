@@ -23,7 +23,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.responses import FileResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.middleware.trustedhost import TrustedHostMiddleware
@@ -294,6 +294,11 @@ def create_app(
     app.include_router(routes_stream.router)
     app.include_router(routes_pages.router)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+    # Browsers ask for /favicon.ico on their own, whatever the page links to. Public: no login.
+    @app.get("/favicon.ico", include_in_schema=False)
+    async def _favicon() -> FileResponse:
+        return FileResponse(Path(STATIC_DIR) / "favicon" / "favicon.ico", media_type="image/x-icon")
 
     app.state.optional_routers = include_optional_routers(app)
     return app
