@@ -38,7 +38,7 @@ password-reset email that goes out through your own Gmail.
 Applications. It isn't code-signed, so the first time macOS blocks it: open **System Settings →
 Privacy & Security** and click **Open Anyway**. Your data stays on your Mac (`~/.suju/`).
 
-Walkthrough for presenting it: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
+Step-by-step walkthrough: [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
 
 ## Run it
 

@@ -277,6 +277,8 @@ def test_pages_render_without_cdns(auth_client, path):
     # (Plain <a> links, like the developer credit in the footer, are allowed.)
     assert not re.search(r'(src|<link[^>]*href)="https?://', r.text)
     assert "Built by" in r.text and 'href="https://github.com/Dj112002"' in r.text
+    # The LinkedIn and GitHub icons are drawn inline (SVG paths), not loaded from another site.
+    assert 'd="M20.447 20.452' in r.text and 'd="M12 .297' in r.text
 
 
 def test_vendored_files_are_served(client):
