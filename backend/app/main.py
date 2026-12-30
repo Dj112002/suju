@@ -288,6 +288,7 @@ def create_app(
     app.include_router(routes_summary.public_router)
     app.include_router(routes_summary.router)
     app.include_router(routes_summary.reader_router)
+    app.include_router(routes_summary.pet_router)
     app.include_router(routes_credits.router)
     app.include_router(routes_settings.router)
     app.include_router(routes_settings.reader_router)

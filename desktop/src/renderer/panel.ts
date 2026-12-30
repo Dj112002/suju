@@ -21,7 +21,7 @@ import type { Mood, Point, Rect, Size } from '../shared/brain/types';
 import type { PetMode } from '../shared/settings';
 import { formatRunway, formatTokens, formatUsd } from '../shared/format';
 import { placeNearPet } from '../shared/layout';
-import { CANT_REACH, leftRatio, shownSummary, type SpendState } from '../shared/spend';
+import { CANT_REACH, firstToRunOut, unpricedNote, leftRatio, providerName, shownSummary, type SpendState } from '../shared/spend';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text = ''): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -40,6 +40,8 @@ export class Panel {
   private readonly barFill = el('div', 'bar-fill');
   private readonly today = el('div', 'value');
   private readonly pace = el('div', 'value');
+  /** "3 calls today with no price…" (hidden when every call was priced) */
+  private readonly unpriced = el('div', 'row unpriced');
   private readonly providers = el('div', 'providers');
   private readonly pinButton = el('button', 'pin');
   private readonly source = el('span', 'source');
@@ -73,7 +75,7 @@ export class Panel {
     footer.append(this.pinButton, this.source);
 
     this.speech.setAttribute('role', 'status');
-    this.costParts = [money, bar, todayRow, paceRow, this.providers];
+    this.costParts = [money, bar, todayRow, this.unpriced, paceRow, this.providers];
     root.append(header, this.speech, this.companion, ...this.costParts, footer);
   }
 
@@ -104,20 +106,37 @@ export class Panel {
     this.today.textContent = summary
       ? `${formatUsd(summary.spentTodayUsd)} · ${formatTokens(summary.tokensToday)} tokens`
       : '--';
-    this.pace.textContent = summary
-      ? `${formatUsd(summary.burnRatePerHourUsd)}/h · ${summary.runwayHours === null ? 'no recent spend' : `${formatRunway(summary.runwayHours)} left`}`
-      : '--';
+    // The runway is the provider that runs out first; name it (money can't move between providers).
+    const soonest = firstToRunOut(summary);
+    const runwayText =
+      summary?.runwayHours == null
+        ? 'no recent spend'
+        : soonest && summary.providers.length > 1
+          ? `${providerName(soonest.provider)} runs out in ${formatRunway(summary.runwayHours)}`
+          : `${formatRunway(summary.runwayHours)} left`;
+    this.pace.textContent = summary ? `${formatUsd(summary.burnRatePerHourUsd)}/h · ${runwayText}` : '--';
 
     this.providers.replaceChildren(
       ...(summary?.providers ?? []).map((p) => {
         const row = el('div', 'row');
         const parts = [p.leftUsd === null ? 'no credits' : `${formatUsd(p.leftUsd)} left`];
         if (p.spentTodayUsd !== null) parts.push(`today ${formatUsd(p.spentTodayUsd)}`);
-        else if (p.daysLeft !== null) parts.push(formatRunway(p.daysLeft * 24));
-        row.append(el('div', 'label provider', p.provider), el('div', 'value', parts.join(' · ')));
+        // Each provider's own runway; the one that runs out first is marked.
+        if (p.daysLeft !== null) parts.push(`lasts ${formatRunway(p.daysLeft * 24)}`);
+        const first = p === soonest && summary!.providers.length > 1;
+        if (first) {
+          row.classList.add('runs-out-first');
+          parts.push('runs out first');
+        }
+        row.append(el('div', 'label provider', providerName(p.provider)), el('div', 'value', parts.join(' · ')));
         return row;
       }),
     );
+
+    // Usage the backend couldn't price is left out of every $ number; say so instead of hiding it.
+    const note = normal ? null : unpricedNote(summary);
+    this.unpriced.textContent = note ? `⚠️ ${note}` : '';
+    this.unpriced.hidden = note === null;
 
     this.pinButton.textContent = pinned ? '📌 Unpin' : '📌 Pin here';
     const status = spend?.status ?? 'connecting';

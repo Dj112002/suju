@@ -80,3 +80,28 @@ def test_token_only_works_from_this_computer(settings, web_settings):
         headers = bearer(token_of(web_settings))
         assert c.get("/api/summary", headers=headers).status_code == 401
         assert c.get("/api/stream", headers=headers).status_code == 401
+
+
+def test_pet_reports_activity_and_the_dashboard_mood_follows(pet, web_settings, monkeypatch):
+    """Typing without prompts: the pet says "user active", so the dashboard isn't sleepy either."""
+    from app.budget.mood import QuietHours
+
+    monkeypatch.setattr(
+        QuietHours, "contains", lambda self, t: False
+    )  # whatever time the test runs
+    headers = bearer(token_of(web_settings))
+    assert (
+        pet.get("/api/summary", headers=headers).json()["mood"]["mood"] == "sleepy"
+    )  # no usage yet
+    assert pet.post("/api/pet/activity", headers=headers).status_code == 204
+    mood = pet.get("/api/summary", headers=headers).json()["mood"]
+    assert mood["mood"] == "happy" and mood["reason"] == "no credits entered yet"
+
+
+def test_activity_route_needs_the_pet_token_from_this_computer(pet, settings, web_settings):
+    assert pet.post("/api/pet/activity").status_code == 401
+    assert pet.post("/api/pet/activity", headers=bearer("x" * 43)).status_code == 401
+    with TestClient(create_app(settings, web_settings), client=("192.168.1.20", 50000)) as c:
+        assert (
+            c.post("/api/pet/activity", headers=bearer(token_of(web_settings))).status_code == 401
+        )

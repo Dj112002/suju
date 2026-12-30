@@ -35,7 +35,7 @@ export const MOOD_RULES = {
 
 /**
  * Mood from the budget alone (happy / worried / broke).
- * When the backend already decided a budget mood, use it, so the pet, the
+ * When the backend already decided a budget mood, use it, so the pet and the
  * dashboard always agree. Otherwise (demo data) apply §4.3 here.
  */
 export function budgetMood(summary: SpendSummary | null): Mood {
@@ -80,8 +80,15 @@ export interface MoodInput {
 }
 
 /**
- * Put it all together. Order of importance:
- * surprised (short) → sleepy → the budget mood.
+ * Put it all together. ONE rule for the pet and the dashboard, in the backend's order
+ * (backend/app/budget/mood.py): surprised → broke → sleepy → worried → happy.
+ *
+ * With the real backend, the pet shows the backend's mood. The backend counts your typing as
+ * activity because the pet reports it (POST /api/pet/activity), so both agree even while you
+ * type without sending prompts. With demo data, the same rule runs here.
+ *
+ * Two short pet-only reactions sit on top: the ~4 s surprised face (instant, before the
+ * backend's next update) and waking up for 12 s when you touch SuJu.
  */
 export function decideMood(input: MoodInput): Mood {
   const { now } = input;
@@ -89,13 +96,18 @@ export function decideMood(input: MoodInput): Mood {
 
   const justTouched =
     input.lastInteractionAt > 0 && now - input.lastInteractionAt < MOOD_RULES.wokenForMs;
-  const noUsageLately = input.lastUsageAt === 0 || now - input.lastUsageAt >= MOOD_RULES.sleepyAfterMs;
-  const noTouchLately =
-    input.lastInteractionAt === 0 || now - input.lastInteractionAt >= MOOD_RULES.sleepyAfterMs;
-  const userAway = input.userIdleMs >= MOOD_RULES.sleepyAfterMs;
-
-  if (!justTouched && (input.quiet || (userAway && noUsageLately && noTouchLately))) {
-    return 'sleepy';
+  const backend = input.summary?.mood ?? null;
+  if (backend) {
+    // Touched while the backend says sleepy: awake for a moment, showing the budget mood.
+    if (backend === 'sleepy' && justTouched) return budgetMood({ ...input.summary!, mood: null });
+    return backend;
   }
-  return budgetMood(input.summary);
+
+  const budget = budgetMood(input.summary);
+  if (budget === 'broke') return 'broke'; // broke beats sleepy, as on the dashboard
+
+  const lastActivity = Math.max(input.lastUsageAt, input.lastInteractionAt, now - input.userIdleMs);
+  const inactive = now - lastActivity >= MOOD_RULES.sleepyAfterMs;
+  if (!justTouched && (input.quiet || inactive)) return 'sleepy';
+  return budget;
 }

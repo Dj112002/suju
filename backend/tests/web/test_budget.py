@@ -209,3 +209,14 @@ def test_daily_spend(db):
     days = daily_spend(db, 3, now=NOW, tz=UTC)
     assert [d for d, _ in days] == [date(2026, 6, 13), date(2026, 6, 14), date(2026, 6, 15)]
     assert [c for _, c in days] == pytest.approx([0.0, 1.5, 2.0])
+
+
+def test_user_activity_counts_like_a_prompt_for_sleepy(db):
+    """The pet's "user active" report keeps SuJu awake on the dashboard too (same rule as pet)."""
+    save_credit(db, None, provider="anthropic", amount_usd=10, added_on=date(2026, 6, 15))
+    add_event(db, when=NOW - timedelta(hours=2), cost=1.0, seen_at=NOW - timedelta(hours=2))
+    assert budget_snapshot(db, RULES, now=NOW, tz=UTC).mood.mood == "sleepy"  # no prompt for 2 h
+    typing = NOW - timedelta(minutes=1)
+    assert budget_snapshot(db, RULES, now=NOW, tz=UTC, user_active_at=typing).mood.mood == "happy"
+    old = NOW - timedelta(minutes=25)
+    assert budget_snapshot(db, RULES, now=NOW, tz=UTC, user_active_at=old).mood.mood == "sleepy"

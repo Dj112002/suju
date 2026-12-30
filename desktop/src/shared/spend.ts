@@ -48,6 +48,10 @@ export interface SpendSummary {
   /** the backend's own mood suggestion (the app still applies its own rules) */
   mood: Mood | null;
   providers: ProviderSummary[];
+  /** calls today whose model has no known price: their cost is NOT in the $ numbers above */
+  unpricedToday: number;
+  /** the models behind unpricedToday, e.g. ["gpt-9-preview"] */
+  unpricedModels: string[];
   /** ms timestamp of when the backend made this summary */
   updatedAt: number;
 }
@@ -103,6 +107,11 @@ export interface SpendSource {
   subscribe(listener: (update: SpendUpdate) => void): () => void;
   /** the latest known state, for a window that opens later */
   state(): SpendState;
+  /**
+   * Tell the backend "the user is at the keyboard now" (only a time, no keystrokes), so the
+   * dashboard's mood counts typing as activity like the pet does. Real backend only.
+   */
+  reportActivity?(): void;
 }
 
 /** What the panel says when the backend can't be reached. */
@@ -134,4 +143,54 @@ export function leftRatio(summary: SpendSummary | null): number | null {
   if (summary.leftUsd === null || summary.creditsUsd === null) return null;
   if (summary.creditsUsd <= 0) return null;
   return Math.max(0, Math.min(1, summary.leftUsd / summary.creditsUsd));
+}
+
+/** "anthropic" → "Anthropic", "openai" → "OpenAI" (other ids: first letter upper-case). */
+export function providerName(id: string): string {
+  const known: Record<string, string> = { anthropic: 'Anthropic', openai: 'OpenAI' };
+  return known[id.toLowerCase()] ?? (id ? id[0].toUpperCase() + id.slice(1) : id);
+}
+
+/** Share of ONE provider's credits that is left, 0..1, or null when it has no credits entered. */
+export function providerRatio(p: ProviderSummary): number | null {
+  if (p.creditsUsd === null || p.creditsUsd <= 0 || p.leftUsd === null) return null;
+  return Math.max(0, Math.min(1, p.leftUsd / p.creditsUsd));
+}
+
+/**
+ * The provider with the smallest share of credits left. The "% left" (leftRatio) and the
+ * low-credit lines are about this one, so the pet can say WHICH provider is low.
+ */
+export function lowestProvider(summary: SpendSummary | null): ProviderSummary | null {
+  let best: ProviderSummary | null = null;
+  let bestRatio = Infinity;
+  for (const p of summary?.providers ?? []) {
+    const ratio = providerRatio(p);
+    if (ratio !== null && ratio < bestRatio) [best, bestRatio] = [p, ratio];
+  }
+  return best;
+}
+
+/**
+ * The provider whose credits run out first at its own pace (smallest daysLeft),
+ * or null when no provider has an estimate.
+ */
+export function firstToRunOut(summary: SpendSummary | null): ProviderSummary | null {
+  let best: ProviderSummary | null = null;
+  for (const p of summary?.providers ?? []) {
+    if (p.daysLeft !== null && (best === null || p.daysLeft < best.daysLeft!)) best = p;
+  }
+  return best;
+}
+
+/**
+ * Warning for the panel when some of today's calls could not be priced (model missing from
+ * the price file). Their cost is not counted, so "$ left" looks better than it really is.
+ * Null when every call was priced.
+ */
+export function unpricedNote(summary: SpendSummary | null): string | null {
+  if (!summary || summary.unpricedToday <= 0) return null;
+  const n = summary.unpricedToday;
+  const models = summary.unpricedModels.length > 0 ? ` (${summary.unpricedModels.join(', ')})` : '';
+  return `${n} call${n === 1 ? '' : 's'} today with no price${models} · not counted, real spend is higher`;
 }

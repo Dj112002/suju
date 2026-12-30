@@ -4,7 +4,7 @@ import { MockLedger, MockSpendSource } from '../src/data/mockSource';
 import { SseParser } from '../src/data/sse';
 import { parseCredits, parseSummary, parseTime, parseUsageEvent } from '../src/data/wire';
 import { budgetMood } from '../src/shared/brain/mood';
-import { leftRatio, type SpendUpdate } from '../src/shared/spend';
+import { leftRatio, unpricedNote, type SpendUpdate } from '../src/shared/spend';
 import { at, MIN, seeded } from './helpers';
 
 // vi.mock is hoisted: the 'electron' module is replaced before protocol.ts loads it.
@@ -35,7 +35,14 @@ describe('wire format (backend JSON → app types)', () => {
           },
         ],
         burn: { last_1h_usd: 0.3, last_24h_usd: 5, last_7d_usd: 16.5, per_day_usd: 5, basis: '24h' },
-        today: { day: '2026-12-12', total_cost_usd: 1.25, messages: 25, tokens: { total: 480_000 } },
+        today: {
+          day: '2026-12-12',
+          total_cost_usd: 1.25,
+          messages: 25,
+          tokens: { total: 480_000 },
+          unpriced_messages: 3,
+          unpriced_models: ['gpt-9-preview'],
+        },
         spent_7d_usd: 16.5,
         daily: [],
       },
@@ -51,9 +58,14 @@ describe('wire format (backend JSON → app types)', () => {
       tokensToday: 480_000,
       avgPromptCostUsd: 0.07,
       mood: 'worried',
+      unpricedToday: 3,
+      unpricedModels: ['gpt-9-preview'],
       updatedAt: Date.parse('2026-12-12T10:00:00Z'),
     });
-    expect(s?.runwayHours).toBeCloseTo((13.5 / 5) * 24);
+    // usage with no known price is shown, not silently left out of the totals
+    expect(unpricedNote(s)).toBe('3 calls today with no price (gpt-9-preview) · not counted, real spend is higher');
+    // the provider that runs out first (days_left 1.46), not total $ ÷ total pace (13.5 / 5 days)
+    expect(s?.runwayHours).toBeCloseTo(1.46 * 24);
     expect(s?.providers[0]).toEqual({ provider: 'anthropic', creditsUsd: 20, leftUsd: 7, spentTodayUsd: null, tokensToday: null, daysLeft: 1.46 });
     expect(leftRatio(s)).toBe(0.35);
     expect(budgetMood(s)).toBe('worried'); // the backend's mood wins
@@ -90,6 +102,14 @@ describe('wire format (backend JSON → app types)', () => {
     const s = parseSummary({ left_usd: 'lots', mood: 'ecstatic', providers: 'none' }, NOW);
     expect(s).toMatchObject({ leftUsd: null, creditsUsd: null, spentTodayUsd: 0, mood: null, providers: [], updatedAt: NOW });
     expect(parseSummary(null, NOW)).toBeNull();
+  });
+
+  it('shows no unpriced warning when every call was priced (or the field is missing)', () => {
+    const s = parseSummary({ today: { unpriced_messages: 'x', unpriced_models: [4, 'claude-x'] } }, NOW);
+    expect(s).toMatchObject({ unpricedToday: 0, unpricedModels: ['claude-x'] });
+    expect(unpricedNote(s)).toBeNull();
+    const one = parseSummary({ today: { unpriced_messages: 1, unpriced_models: [] } }, NOW);
+    expect(unpricedNote(one)).toBe('1 call today with no price · not counted, real spend is higher');
   });
 
   it('NEVER keeps prompt or response text (Architecture §7)', () => {
@@ -257,7 +277,7 @@ describe('HttpSpendSource (stub for the real backend)', () => {
         'event: usage\nid: 7\ndata: {"event": {"id": 7, "cost_usd": 0.84}, "cost_usd": 0.84, "usd_left_total": 5.56}\n\n' +
         'event: mood\ndata: {"mood": "surprised", "reason": "big prompt"}\n\n',
     });
-    const source = new HttpSpendSource({ port: 8765, sessionCookie: 'abc123', token: 't0ken', fetchImpl: impl, pollMs: 1e9, refreshDelayMs: 5 });
+    const source = new HttpSpendSource({ port: 8765, token: 't0ken', fetchImpl: impl, pollMs: 1e9, refreshDelayMs: 5 });
     const updates: SpendUpdate[] = [];
     source.subscribe((u) => updates.push(u));
     source.start();
@@ -265,7 +285,7 @@ describe('HttpSpendSource (stub for the real backend)', () => {
     source.stop();
 
     expect(calls.map((c) => c.url)).toContain('http://127.0.0.1:8765/api/stream');
-    expect(calls[0].headers.Cookie).toBe('suju_session=abc123');
+    expect(calls[0].headers.Cookie).toBeUndefined(); // no login cookie: the pet uses its token
     expect(calls[0].headers.Authorization).toBe('Bearer t0ken');
     expect(updates.find((u) => u.type === 'usage')).toMatchObject({ event: { id: '7', costUsd: 0.84 } });
     expect(source.state().summary?.leftUsd).toBe(6.4);
@@ -308,5 +328,20 @@ describe('suju://app file guard', () => {
     expect(resolveAppFile('suju://app/%2e%2e/%2e%2e/secret', root)).toBe('/app/dist/renderer/secret');
     expect(resolveAppFile('suju://other/index.html', root)).toBeNull();
     expect(resolveAppFile('https://app/index.html', root)).toBeNull();
+  });
+});
+
+describe('HttpSpendSource sign-in errors', () => {
+  it('a 401 explains how to fix it, without the old SUJU_SESSION hint', async () => {
+    const impl = (async () => new Response('{}', { status: 401 })) as unknown as typeof fetch;
+    const source = new HttpSpendSource({ port: 8765, token: 'x', fetchImpl: impl, pollMs: 1e9, refreshDelayMs: 5 });
+    const updates: SpendUpdate[] = [];
+    source.subscribe((u) => updates.push(u));
+    source.start();
+    await vi.waitFor(() => expect(updates.some((u) => u.type === 'status' && u.detail)).toBe(true));
+    source.stop();
+    const details = updates.filter((u) => u.type === 'status').map((u) => (u as { detail?: string }).detail ?? '');
+    expect(details.join(' ')).toContain('pet_token');
+    expect(details.join(' ')).not.toContain('SUJU_SESSION');
   });
 });

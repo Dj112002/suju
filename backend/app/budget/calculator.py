@@ -222,6 +222,7 @@ def mood_inputs(
     now: datetime,
     tz: tzinfo,
     quiet_hours: QuietHours | None,
+    user_active_at: datetime | None = None,
 ) -> MoodInputs:
     fractions = [p.fraction_left for p in providers if p.fraction_left is not None]
     days = [p.days_left for p in providers if p.fraction_left is not None]
@@ -243,12 +244,17 @@ def mood_inputs(
         now=now,
         fraction_left=min(fractions, default=None),
         days_left=min(days, default=None),
-        last_activity=db.scalar(select(func.max(UsageEvent.ts))),
+        last_activity=_newest(db.scalar(select(func.max(UsageEvent.ts))), user_active_at),
         newest_seen_at=newest.created_at if newest is not None else None,
         newest_cost_usd=newest.cost_usd if newest is not None else None,
         average_cost_usd=float(average) if average is not None else None,
         in_quiet_hours=bool(quiet_hours and quiet_hours.contains(local_now.time())),
     )
+
+
+def _newest(*times: datetime | None) -> datetime | None:
+    known = [t for t in times if t is not None]
+    return max(known) if known else None
 
 
 def budget_snapshot(
@@ -257,13 +263,14 @@ def budget_snapshot(
     quiet_hours: QuietHours | None = None,
     now: datetime | None = None,
     tz: tzinfo | None = None,
+    user_active_at: datetime | None = None,
 ) -> BudgetSnapshot:
     """Everything the budget page, the summary and the pet need, in one go."""
     now = now or utcnow()
     tz = tz or local_timezone()
     providers = [provider_budget(db, p, now, tz) for p in known_providers(db)]
     lefts = [p.usd_left for p in providers if p.usd_left is not None]
-    mood = compute_mood(mood_inputs(db, providers, now, tz, quiet_hours), rules)
+    mood = compute_mood(mood_inputs(db, providers, now, tz, quiet_hours, user_active_at), rules)
     return BudgetSnapshot(
         computed_at=now,
         providers=providers,

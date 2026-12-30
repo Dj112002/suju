@@ -72,7 +72,9 @@ def _poll(request: Request, after_id: int | None) -> dict[str, Any]:
                     .limit(MAX_EVENTS_PER_POLL + 1)
                 )
             )
-        snap = current_snapshot(db, state.mood_rules, state.presets)
+        snap = current_snapshot(
+            db, state.mood_rules, state.presets, getattr(state, "user_active_at", None)
+        )
         return {
             "newest_id": newest_id,
             "rows": [UsageEventOut.model_validate(r).model_dump(mode="json") for r in rows],

@@ -7,7 +7,9 @@ the file and sends
     Authorization: Bearer <token>
 
 It is accepted only:
-  - on read-only GET routes (/api/summary, /api/stream), never to change anything;
+  - on read-only GET routes (/api/summary, /api/stream), never to change data;
+  - on POST /api/pet/activity, which only records "the user is at the keyboard now" (a time,
+    kept in memory) so the dashboard's mood matches the pet's;
   - from this computer (the client address must be loopback, like the server itself).
 
 Anyone who can read your home folder could also read your SuJu database, so a file

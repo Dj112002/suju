@@ -35,6 +35,8 @@ export function summary(left: number | null, credits: number | null = 10, patch:
     avgPromptCostUsd: 0.05,
     mood: null,
     providers: [],
+    unpricedToday: 0,
+    unpricedModels: [],
     updatedAt: 0,
     ...patch,
   };

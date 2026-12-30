@@ -10,7 +10,7 @@
  *   const { mood, message } = brain.update(input); // about once per second
  *   const reaction = brain.onClick(input);         // when SuJu is clicked
  */
-import { leftRatio, type SpendState, type SpendSummary, type UsageEvent } from '../spend';
+import { firstToRunOut, leftRatio, lowestProvider, providerName, type SpendState, type SpendSummary, type UsageEvent } from '../spend';
 import { formatPercentNumber, formatRunway, formatTokens, formatUsd } from '../format';
 import {
   CATALOGUE,
@@ -152,13 +152,20 @@ export function valuesFrom(summary: SpendSummary | null): LineValues {
   if (summary.leftUsd !== null) values.left = formatUsd(summary.leftUsd);
   const ratio = leftRatio(summary);
   if (ratio !== null) values.pct = formatPercentNumber(ratio);
+  // Name the provider the line is about: credits are per provider, so "8% left" alone is vague.
+  const lowest = lowestProvider(summary);
+  values.provider = lowest ? providerName(lowest.provider) : 'your account';
   if (summary.runwayHours !== null) values.runway = formatRunway(summary.runwayHours);
+  const soonest = firstToRunOut(summary);
+  values.soonest = soonest ? providerName(soonest.provider) : 'your money';
   return values;
 }
 
 function bandOf(summary: SpendSummary | null): Band {
   if (!summary || summary.creditsUsd === null || summary.leftUsd === null) return 'unknown';
-  if (summary.leftUsd <= 0) return 'empty';
+  // Empty when ANY provider is out (its calls fail even if another provider still has money).
+  const lowest = lowestProvider(summary);
+  if ((lowest?.leftUsd ?? summary.leftUsd) <= 0) return 'empty';
   const ratio = leftRatio(summary);
   if (ratio === null) return 'unknown';
   if (ratio < MOOD_RULES.brokeBelow) return 'under10';

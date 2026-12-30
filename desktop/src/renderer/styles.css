@@ -122,7 +122,14 @@ body {
   color: #a7b0c4;
 }
 #panel .label.provider {
-  text-transform: capitalize; /* "anthropic" -> "Anthropic" (other labels are written as shown) */
+  text-transform: none; /* names come from providerName(): "Anthropic", "OpenAI" */
+}
+#panel .row.unpriced {
+  color: #f0b45a;
+  font-size: 0.85em;
+}
+#panel .row.runs-out-first .value {
+  color: #f0b45a; /* the provider whose credits run out first */
 }
 #panel .speech {
   display: none;

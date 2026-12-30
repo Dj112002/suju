@@ -6,7 +6,9 @@ passes `now`), so every rule is easy to test.
 Order of the rules (the first one that matches wins):
   1. surprised  the newest prompt cost > 3x your average, or > $0.50 (lasts ~4 s)
   2. broke      < 10 % of credits left (or nothing left)
-  3. sleepy     no usage for 20 min, or it's quiet hours
+  3. sleepy     no activity for 20 min, or it's quiet hours. Activity = a prompt, or keyboard/mouse
+                use that the desktop pet reports (POST /api/pet/activity), so the dashboard and the
+                pet agree even while you type without sending prompts.
   4. worried    10-40 % left, or at the current pace credits last < 1 day
   5. happy      everything else (also when no credits are entered yet)
 
@@ -80,7 +82,8 @@ class MoodInputs:
     fraction_left: float | None = None
     # Fewest "days left at the current pace" among those providers (None = unknown).
     days_left: float | None = None
-    # When the newest usage happened (for "idle"), and when we first saw the newest row.
+    # Newest activity (for "idle"): the newest prompt or the pet's last "user active" report,
+    # and when we first saw the newest row.
     last_activity: datetime | None = None
     newest_seen_at: datetime | None = None
     newest_cost_usd: float | None = None

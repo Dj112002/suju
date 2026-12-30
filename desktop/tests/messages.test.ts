@@ -7,8 +7,9 @@ import {
   type BrainSettings,
   type DesktopBrain,
   type DesktopBrainInput,
+  valuesFrom,
 } from '../src/shared/brain/messages';
-import { trustedState, type SpendSummary } from '../src/shared/spend';
+import { trustedState, type ProviderSummary, type SpendSummary } from '../src/shared/spend';
 import { at, liveState, MIN, SEC, seeded, summary, usage } from './helpers';
 
 /** 09:00: a "plain" time (not lunch, not late night). */
@@ -39,9 +40,9 @@ function input(now: number, s: SpendSummary | null = summary(8, 10), patch: Part
 }
 
 /** A brain that has already said its greeting at T0. */
-function greeted(seed = 1): DesktopBrain {
+function greeted(seed = 1, start: SpendSummary = summary(8, 10)): DesktopBrain {
   const brain = createDesktopBrain({ random: seeded(seed) });
-  const first = brain.update(input(T0));
+  const first = brain.update(input(T0, start));
   expect(first.message?.category).toBe('greeting');
   return brain;
 }
@@ -92,9 +93,9 @@ describe('spending reactions', () => {
   it('says "spending fast" when the money runs out within a day, at most every 2 h', () => {
     const brain = greeted();
     const fast = summary(8, 10, { runwayHours: 10 });
-    expect(brain.update(input(T0 + COOLDOWN_MS, fast)).message?.text).toBe("you're spending fast today");
+    expect(brain.update(input(T0 + COOLDOWN_MS, fast)).message?.text).toBe('spending fast: your money runs out in about 10 h');
     expect(brain.update(input(T0 + 2 * COOLDOWN_MS, fast)).message).toBeNull();
-    expect(brain.update(input(T0 + 124 * MIN, fast)).message?.text).toBe("you're spending fast today");
+    expect(brain.update(input(T0 + 124 * MIN, fast)).message?.text).toBe('spending fast: your money runs out in about 10 h');
   });
 
   it('respects a switched-off category', () => {
@@ -104,6 +105,47 @@ describe('spending reactions', () => {
     const out = brain.update({ ...input(T0 + MIN, summary(8, 10), { newEvents: [usage(0.9, T0)] }), settings: off });
     expect(out.mood).toBe('surprised'); // the face still reacts
     expect(out.message).toBeNull(); // but she doesn't talk about it
+  });
+});
+
+/** One provider entry for a summary. */
+function provider(id: string, left: number, credits: number, daysLeft: number | null): ProviderSummary {
+  return { provider: id, creditsUsd: credits, leftUsd: left, spentTodayUsd: null, tokensToday: null, daysLeft };
+}
+
+/** Two providers like the backend sends them: % left = the lowest one, runway = the soonest one. */
+function twoProviders(anthropic: ProviderSummary, openai: ProviderSummary): SpendSummary {
+  const all = [anthropic, openai];
+  return summary(anthropic.leftUsd! + openai.leftUsd!, anthropic.creditsUsd! + openai.creditsUsd!, {
+    fractionLeft: Math.min(...all.map((p) => p.leftUsd! / p.creditsUsd!)),
+    runwayHours: Math.min(...all.map((p) => p.daysLeft ?? Infinity)) * 24,
+    providers: all,
+  });
+}
+
+describe('per-provider budget', () => {
+  const healthy = twoProviders(provider('anthropic', 9, 10, 30), provider('openai', 9, 10, 30));
+
+  it('names the provider that is low, not just a %', () => {
+    const s = twoProviders(provider('anthropic', 9, 10, 9), provider('openai', 0.5, 10, 2));
+    expect(valuesFrom(s)).toMatchObject({ pct: '5', provider: 'OpenAI' });
+    const brain = greeted(1, healthy);
+    expect(brain.update(input(T0 + 4 * MIN, s)).message?.text).toBe('only 5% left on OpenAI…');
+  });
+
+  it('says a provider is out of credits even when another one still has money', () => {
+    const s = twoProviders(provider('anthropic', 9, 10, 9), provider('openai', 0, 10, 0));
+    const brain = greeted(1, healthy);
+    expect(brain.update(input(T0 + 4 * MIN, s)).message?.text).toBe('OpenAI is out of credits 🌧️');
+  });
+
+  it('runway and "spending fast" are about the provider that runs out first', () => {
+    // Anthropic has the lower %, but OpenAI runs out sooner at its own pace.
+    const s = twoProviders(provider('anthropic', 5, 10, 3), provider('openai', 8, 10, 0.25));
+    expect(valuesFrom(s)).toMatchObject({ provider: 'Anthropic', soonest: 'OpenAI', runway: 'about 6 h' });
+    const brain = greeted(1, healthy);
+    const said = [brain.update(input(T0 + 4 * MIN, s)).message?.text, brain.update(input(T0 + 9 * MIN, s)).message?.text];
+    expect(said).toContain('spending fast: OpenAI runs out in about 6 h');
   });
 });
 
@@ -123,7 +165,11 @@ describe('budget lines', () => {
       const out = brain.update(input(now, summary(left, 10)));
       if (out.message) said.push(out.message.text);
     }
-    expect(said).toEqual(['35% left… slow down a bit? 👀', 'only 5% left…', 'out of credits 🌧️']);
+    expect(said).toEqual([
+      'your account has 35% left… slow down a bit? 👀',
+      'only 5% left on your account…',
+      'your account is out of credits 🌧️',
+    ]);
   });
 
   it('cheers when credits are added', () => {

@@ -7,10 +7,12 @@
  * Placeholders inside `text` (filled by fillLine):
  *   {cost}   → price of one prompt, e.g. "$0.84"
  *   {left}   → money left, e.g. "$6.40"
- *   {pct}    → percent of credits left, e.g. 38
+ *   {pct}    → percent of credits left on the LOWEST provider, e.g. 38
+ *   {provider} → that lowest provider, e.g. "Anthropic" ("your account" when unknown)
  *   {today}  → spent today, e.g. "$1.20"
  *   {tokens} → tokens today, e.g. "12.3k"
- *   {runway} → how long the money lasts at this pace, e.g. "about 9 h"
+ *   {runway} → how long until the FIRST provider runs out at this pace, e.g. "about 9 h"
+ *   {soonest} → that first provider, e.g. "OpenAI" ("your money" when unknown)
  *
  * The lines never contain prompt text; only numbers (Architecture §7).
  */
@@ -83,12 +85,12 @@ export const CATALOGUE: Record<MessageCategory, CatalogueLine[]> = {
   spend: [
     { id: 'spend.expensive', category: 'spend', text: 'that one was {cost} 😮', actions: TALK },
     { id: 'spend.left', category: 'spend', text: '{left} left', actions: TALK },
-    { id: 'spend.fast', category: 'spend', text: "you're spending fast today", actions: TALK },
+    { id: 'spend.fast', category: 'spend', text: 'spending fast: {soonest} runs out in {runway}', actions: TALK },
   ],
   budget: [
-    { id: 'budget.under40', category: 'budget', text: '{pct}% left… slow down a bit? 👀', actions: TALK },
-    { id: 'budget.under10', category: 'budget', text: 'only {pct}% left…', actions: TALK },
-    { id: 'budget.empty', category: 'budget', text: 'out of credits 🌧️', actions: TALK },
+    { id: 'budget.under40', category: 'budget', text: '{provider} has {pct}% left… slow down a bit? 👀', actions: TALK },
+    { id: 'budget.under10', category: 'budget', text: 'only {pct}% left on {provider}…', actions: TALK },
+    { id: 'budget.empty', category: 'budget', text: '{provider} is out of credits 🌧️', actions: TALK },
     { id: 'budget.topup', category: 'budget', text: 'new credits! 🎉', actions: HOP },
   ],
 };
@@ -101,7 +103,7 @@ export const CLICK_LINES = {
     { id: 'click.left', category: 'spend', text: '{left} left 🪙', actions: HOP },
     { id: 'click.today', category: 'spend', text: 'today: {today} so far', actions: HOP },
     { id: 'click.tokens', category: 'spend', text: '{tokens} tokens today ✨', actions: HOP },
-    { id: 'click.runway', category: 'spend', text: '{left} left, {runway} at this pace', actions: HOP },
+    { id: 'click.runway', category: 'spend', text: '{left} left · {soonest} lasts {runway} at this pace', actions: HOP },
   ],
   /** shown when the backend can't be reached */
   offline: [
@@ -130,7 +132,7 @@ export function getLine(id: string): CatalogueLine {
   throw new Error(`Unknown catalogue line: ${id}`);
 }
 
-export type LineValues = Partial<Record<'cost' | 'left' | 'pct' | 'today' | 'tokens' | 'runway', string>>;
+export type LineValues = Partial<Record<'cost' | 'left' | 'pct' | 'provider' | 'today' | 'tokens' | 'runway' | 'soonest', string>>;
 
 /**
  * Fill in the {placeholders}. Returns null when the line needs a value we

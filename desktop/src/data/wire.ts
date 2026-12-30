@@ -105,14 +105,16 @@ export function parseSummary(raw: unknown, now: number): SpendSummary | null {
     .filter((f): f is number => f !== null);
   const fractionLeft = fractions.length > 0 ? Math.min(...fractions) : null;
 
-  // Runway: $ left ÷ pace per day, or the soonest provider to run out.
+  // Runway: the provider that runs out FIRST (like the backend's mood rule). Money left with
+  // one provider can't pay for another, so "total $ ÷ total pace" would be too hopeful.
+  // Only when no provider has its own estimate: total $ left ÷ pace per day.
   const perDay = numOrNull(burn.per_day_usd);
   const daysLeft = providers.map((p) => p.daysLeft).filter((d): d is number => d !== null);
   let runwayHours = numOrNull(raw.runway_hours);
+  if (runwayHours === null && daysLeft.length > 0) runwayHours = Math.min(...daysLeft) * 24;
   if (runwayHours === null && leftUsd !== null && perDay !== null && perDay > 0) {
     runwayHours = (Math.max(0, leftUsd) / perDay) * 24;
   }
-  if (runwayHours === null && daysLeft.length > 0) runwayHours = Math.min(...daysLeft) * 24;
 
   // Average prompt cost: from the backend's "prompts left" estimates, else today's average.
   const averages = rawProviders
@@ -140,6 +142,10 @@ export function parseSummary(raw: unknown, now: number): SpendSummary | null {
     avgPromptCostUsd,
     mood: parseMood(raw.mood),
     providers,
+    unpricedToday: numOrNull(today.unpriced_messages) ?? 0,
+    unpricedModels: Array.isArray(today.unpriced_models)
+      ? today.unpriced_models.filter((m): m is string => typeof m === 'string')
+      : [],
     updatedAt: parseTime(raw.generated_at ?? raw.updated_at, now),
   };
 }

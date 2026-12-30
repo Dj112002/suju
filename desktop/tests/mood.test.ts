@@ -80,4 +80,24 @@ describe('decideMood', () => {
     expect(decideMood({ ...base, quiet: true, lastInteractionAt: base.now - 1000 })).toBe('happy');
     expect(decideMood({ ...base, quiet: true, lastInteractionAt: base.now - MOOD_RULES.wokenForMs })).toBe('sleepy');
   });
+  it('broke beats sleepy, like the dashboard (backend order: surprised, broke, sleepy, worried, happy)', () => {
+    const broke = summary(0.5, 10);
+    expect(decideMood({ ...base, summary: broke, quiet: true })).toBe('broke');
+    expect(decideMood({ ...base, summary: broke, userIdleMs: MOOD_RULES.sleepyAfterMs })).toBe('broke');
+    // worried does NOT beat sleepy
+    expect(decideMood({ ...base, summary: summary(3, 10), quiet: true })).toBe('sleepy');
+  });
+
+  it("with the real backend, shows the backend's mood, so the pet and dashboard match", () => {
+    for (const mood of ['happy', 'worried', 'broke', 'sleepy', 'surprised'] as const) {
+      // even while typing: the backend already counted the typing (the pet reports it)
+      expect(decideMood({ ...base, summary: summary(8, 10, { mood }), userIdleMs: 0 })).toBe(mood);
+    }
+  });
+
+  it('touching SuJu while the backend says sleepy wakes her briefly with the budget mood', () => {
+    const backendSleepy = summary(3, 10, { mood: 'sleepy' });
+    expect(decideMood({ ...base, summary: backendSleepy, lastInteractionAt: base.now - 1000 })).toBe('worried');
+    expect(decideMood({ ...base, summary: backendSleepy, lastInteractionAt: base.now - MOOD_RULES.wokenForMs })).toBe('sleepy');
+  });
 });

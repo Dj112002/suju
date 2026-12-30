@@ -156,6 +156,11 @@ export class MockLedger {
 
     const providers: ProviderSummary[] = this.wallets.map((w) => {
       const today = this.events.filter((e) => e.provider === w.provider && e.ts >= startOfToday);
+      // Like the backend: each provider's own pace (last 24 h) → days until ITS credits run out.
+      const perDay =
+        w.spentLast24hBeforeUsd +
+        this.events.filter((e) => e.provider === w.provider && e.ts >= now - DAY_MS).reduce((s, e) => s + e.costUsd, 0);
+      const left = Math.max(0, this.leftOf(w));
       return {
         provider: w.provider,
         creditsUsd: round2(w.creditsUsd),
@@ -164,7 +169,7 @@ export class MockLedger {
         tokensToday:
           w.tokensTodayBefore +
           today.reduce((s, e) => s + e.inputTokens + e.outputTokens + e.thinkingTokens + e.cacheReadTokens, 0),
-        daysLeft: null,
+        daysLeft: left <= 0 ? 0 : perDay > 0 ? left / perDay : null,
       };
     });
 
@@ -172,10 +177,7 @@ export class MockLedger {
     const leftUsd = round2(sum((p) => p.leftUsd ?? 0));
     const creditsUsd = round2(sum((p) => p.creditsUsd ?? 0));
     const spentLastHour = this.events.filter((e) => e.ts >= now - HOUR_MS).reduce((s, e) => s + e.costUsd, 0);
-    const spentLast24h =
-      this.wallets.reduce((s, w) => s + w.spentLast24hBeforeUsd, 0) +
-      this.events.filter((e) => e.ts >= now - DAY_MS).reduce((s, e) => s + e.costUsd, 0);
-    const perHour24 = spentLast24h / 24;
+    const soonestDays = providers.map((p) => p.daysLeft).filter((d): d is number => d !== null);
     const recent = this.events.slice(-50);
 
     // Like the backend: the % left is the LOWEST of all providers.
@@ -192,12 +194,15 @@ export class MockLedger {
         this.wallets.reduce((s, w) => s + w.spentBeforeUsd, 0) + this.events.reduce((s, e) => s + e.costUsd, 0),
       ),
       burnRatePerHourUsd: round2(spentLastHour),
-      runwayHours: perHour24 > 0 ? Math.max(0, leftUsd / perHour24) : null,
+      // Like the backend: the runway is the provider that runs out FIRST (money can't move between providers).
+      runwayHours: soonestDays.length > 0 ? Math.min(...soonestDays) * 24 : null,
       tokensToday: sum((p) => p.tokensToday),
       avgPromptCostUsd:
         recent.length >= 5 ? recent.reduce((s, e) => s + e.costUsd, 0) / recent.length : 0.05,
       mood: null, // the app works the mood out itself
       providers,
+      unpricedToday: 0, // the demo only uses models it has prices for
+      unpricedModels: [],
       updatedAt: now,
     };
   }

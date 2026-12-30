@@ -16,6 +16,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chooseSource, createSource } from '../data/createSource';
+import { createActivityReporter } from '../shared/activity';
 import { CH, type InitPayload, type PetCommand, type PetStatus, type SmokeReport, type StageInfo } from '../shared/ipc';
 import { mergeSettings, type DesktopSettings } from '../shared/settings';
 import type { SpendSource, SpendUpdate } from '../shared/spend';
@@ -76,8 +77,14 @@ async function start(): Promise<void> {
     refreshTray();
     win.once('ready-to-show', () => win?.showInactive()); // show without stealing focus
     watchDisplays();
-    // How long since the last key press / mouse move anywhere (for "sleepy" and "busy").
-    setInterval(() => send(CH.idle, powerMonitor.getSystemIdleTime() * 1000), 3000);
+    // How long since the last key press / mouse move anywhere (for "sleepy" and "busy"). While the
+    // user is active, the backend hears about it too, so the dashboard's mood matches the pet's.
+    const activity = createActivityReporter(() => source.reportActivity?.());
+    setInterval(() => {
+      const idleMs = powerMonitor.getSystemIdleTime() * 1000;
+      send(CH.idle, idleMs);
+      activity.tick(idleMs, Date.now());
+    }, 3000);
   }
 
   await win.loadURL(`${APP_ORIGIN}/index.html${smokeTest ? '?smoke=1' : ''}`);

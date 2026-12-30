@@ -81,5 +81,11 @@ def require_reader(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not logged in")
 
 
+def require_pet(request: Request) -> None:
+    """Only the desktop pet's token (from this computer). Used by POST /api/pet/activity alone."""
+    if not is_pet_request(request):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Pet token required")
+
+
 ApiUser = Annotated[CurrentUser, Depends(require_api_user)]
 PageUser = Annotated[CurrentUser, Depends(require_page_user)]

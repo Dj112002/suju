@@ -64,10 +64,14 @@ third already spent, and a new made-up prompt every 30 to 120 seconds.
 **You'll see a hover panel**, top to bottom:
 
 1. **Money left**, like `$23.10 left of $35.00`, with a bar.
-2. **Today**: what was spent today.
-3. **Burn rate**: dollars per hour, and about how many hours the money lasts at that pace.
-4. One row per provider (anthropic, openai), and a small **demo data** label so it's never
-   confused with real numbers.
+2. **Today**: what was spent today. If some calls used a model with no known price, an orange
+   line says how many (and which models). Their cost isn't in the totals, so real spend is higher.
+3. **Burn rate**: dollars per hour, and how long until the **first** provider runs out at that
+   pace (named when you have more than one).
+4. One row per provider (Anthropic, OpenAI) with how long its credits last; the one that runs
+   out first is marked. A small **demo data** label means it's never confused with real numbers.
+
+When credits get low, SuJu names the provider: "only 5% left on OpenAI…".
 
 **Click:** the kitten once. She hops and says something short. (**Say hi** in the menu does the
 same kind of thing.)

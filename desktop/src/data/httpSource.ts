@@ -9,9 +9,8 @@
  *   GET /api/stream   → live updates as Server-Sent Events:
  *                       hello, usage, mood, refresh (and summary / credits if ever sent)
  *
- * Login: both routes need the backend's login cookie (`suju_session`). Until the
- * backend offers a token for the pet, pass the cookie value in SUJU_SESSION
- * (or a bearer token in SUJU_API_TOKEN). Neither is ever written to disk.
+ * Login: the pet sends the read-only token from ~/.suju/pet_token (or a bearer token
+ * in SUJU_API_TOKEN). The token is never written anywhere else.
  *
  * It only ever talks to 127.0.0.1 (this computer), never the internet.
  * It runs in the main process, so the web page itself has no network access.
@@ -24,8 +23,6 @@ export interface HttpSourceOptions {
   port: number;
   /** optional bearer token (SUJU_API_TOKEN) */
   token?: string;
-  /** optional value of the backend's `suju_session` login cookie (SUJU_SESSION) */
-  sessionCookie?: string;
   /** replaceable in tests */
   fetchImpl?: typeof fetch;
   now?: () => number;
@@ -35,8 +32,6 @@ export interface HttpSourceOptions {
   refreshDelayMs?: number;
 }
 
-/** The backend's login cookie name (backend/app/auth/sessions.py). */
-export const SESSION_COOKIE = 'suju_session';
 const MIN_RETRY_MS = 2000;
 const MAX_RETRY_MS = 30_000;
 
@@ -44,7 +39,6 @@ export class HttpSpendSource implements SpendSource {
   readonly kind = 'http' as const;
   readonly baseUrl: string;
   private readonly token?: string;
-  private readonly sessionCookie?: string;
   private readonly fetchImpl: typeof fetch;
   private readonly now: () => number;
   private readonly pollMs: number;
@@ -69,7 +63,6 @@ export class HttpSpendSource implements SpendSource {
     // Always the loopback address: the backend listens on this computer only (§7).
     this.baseUrl = `http://127.0.0.1:${port}`;
     this.token = options.token;
-    this.sessionCookie = options.sessionCookie;
     this.fetchImpl = options.fetchImpl ?? fetch;
     this.now = options.now ?? Date.now;
     this.pollMs = options.pollMs ?? 60_000;
@@ -120,7 +113,6 @@ export class HttpSpendSource implements SpendSource {
   private headers(accept: string): Record<string, string> {
     const headers: Record<string, string> = { Accept: accept };
     if (this.token) headers.Authorization = `Bearer ${this.token}`;
-    if (this.sessionCookie) headers.Cookie = `${SESSION_COOKIE}=${this.sessionCookie}`;
     return headers;
   }
 
@@ -128,6 +120,15 @@ export class HttpSpendSource implements SpendSource {
     this.summaryCount += 1;
     this.latest = summary;
     this.emit({ type: 'summary', summary });
+  }
+
+  /** POST /api/pet/activity: "the user is active now" (see SpendSource.reportActivity). */
+  reportActivity(): void {
+    this.fetchImpl(`${this.baseUrl}/api/pet/activity`, {
+      method: 'POST',
+      headers: this.headers('application/json'),
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => undefined); // best effort: the next report comes within a minute
   }
 
   /** GET /api/summary */
@@ -138,7 +139,7 @@ export class HttpSpendSource implements SpendSource {
         headers: this.headers('application/json'),
         signal: AbortSignal.timeout(10_000),
       });
-      if (response.status === 401) throw new Error('not logged in (set SUJU_SESSION)');
+      if (response.status === 401) throw new Error('not signed in: restart the SuJu backend so it refreshes ~/.suju/pet_token');
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const summary = parseSummary(await response.json(), this.now());
       if (!summary) throw new Error('summary was not a JSON object');
@@ -168,7 +169,7 @@ export class HttpSpendSource implements SpendSource {
       const headers = this.headers('text/event-stream');
       if (this.lastEventId) headers['Last-Event-ID'] = this.lastEventId;
       const response = await this.fetchImpl(`${this.baseUrl}/api/stream`, { headers, signal: abort.signal });
-      if (response.status === 401) throw new Error('not logged in (set SUJU_SESSION)');
+      if (response.status === 401) throw new Error('not signed in: restart the SuJu backend so it refreshes ~/.suju/pet_token');
       if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);
       this.retryMs = MIN_RETRY_MS; // connected: reset the back-off
       this.setStatus('live');

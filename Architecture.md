@@ -255,8 +255,8 @@ Each line has a cooldown so SuJu never chatters. Users can switch categories off
 | Time of day | both | "it's late… sleep soon? 🌙", "lunch time!" | clock; quiet hours | sleepy at night |
 | Gentle reminders (opt-in) | both | "drink some water 💧", "stretch break?" | every N minutes of activity | wave |
 | Idle | both | "tap me!", "…", "*yawn*" | nobody touched SuJu for a while | idle life, peeks |
-| Spend | developer | "that one was $0.84 😮", "$6.40 left", "you're spending fast today" | new usage event, thresholds | surprised / worried |
-| Budget | developer | "only 10 % left…", "out of credits 🌧️", "new credits! 🎉" | budget levels, credit added | worried / broke / hop |
+| Spend | developer | "that one was $0.84 😮", "$6.40 left", "spending fast: OpenAI runs out in about 6 h" | new usage event, thresholds (runway = the provider that runs out first) | surprised / worried |
+| Budget | developer | "only 5% left on OpenAI…", "Anthropic is out of credits 🌧️", "new credits! 🎉" | budget levels of the lowest provider, credit added | worried / broke / hop |
 
 ### 4.8 Rive workflow (how the character is edited)
 

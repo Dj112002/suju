@@ -13,7 +13,7 @@ import math
 from datetime import UTC, date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -30,7 +30,7 @@ from app.api.schemas import (
     SummaryOut,
     UsageEventOut,
 )
-from app.auth.deps import require_api_user, require_reader
+from app.auth.deps import require_api_user, require_pet, require_reader
 from app.budget.calculator import BudgetSnapshot, budget_snapshot, burn_rate, daily_spend
 from app.budget.mood import MoodRules
 from app.db.models import UsageEvent
@@ -43,6 +43,8 @@ public_router = APIRouter(prefix="/api", tags=["summary"])
 router = APIRouter(prefix="/api", tags=["summary"], dependencies=[Depends(require_api_user)])
 # Read-only routes the desktop pet also reads with its token (app/auth/pet_token.py).
 reader_router = APIRouter(prefix="/api", tags=["summary"], dependencies=[Depends(require_reader)])
+# The one thing the pet may write: "the user is at the keyboard now" (no data, just a time).
+pet_router = APIRouter(prefix="/api", tags=["summary"], dependencies=[Depends(require_pet)])
 
 
 @public_router.get("/health")
@@ -51,21 +53,37 @@ def health() -> dict[str, bool]:
     return {"ok": True}
 
 
-def current_snapshot(db: Session, rules: MoodRules, presets: Presets) -> BudgetSnapshot:
+def current_snapshot(
+    db: Session, rules: MoodRules, presets: Presets, user_active_at: datetime | None = None
+) -> BudgetSnapshot:
     """Budget + mood right now (quiet hours come from the saved pet settings)."""
     quiet = load_pet_settings(db, presets).quiet_hours
-    return budget_snapshot(db, rules, quiet_hours=quiet)
+    return budget_snapshot(db, rules, quiet_hours=quiet, user_active_at=user_active_at)
+
+
+def user_active_at(request: Request) -> datetime | None:
+    """When the pet last said the user was at the keyboard (naive UTC; None = never)."""
+    return getattr(request.app.state, "user_active_at", None)
+
+
+@pet_router.post("/pet/activity", status_code=204)
+def pet_activity(request: Request) -> None:
+    """The pet calls this at most once a minute while you use the keyboard or mouse, so the
+    dashboard's mood counts typing as activity, like the pet does. Only a time is kept, in
+    memory."""
+    request.app.state.user_active_at = datetime.now(UTC).replace(tzinfo=None)
 
 
 @reader_router.get("/summary", response_model=SummaryOut)
 def summary(
+    request: Request,
     db: DbSession,
     book: Book,
     rules: Rules,
     presets: PresetsDep,
     day: Annotated[date | None, Query(description="another local day for 'today'")] = None,
 ) -> SummaryOut:
-    snap = current_snapshot(db, rules, presets)
+    snap = current_snapshot(db, rules, presets, user_active_at(request))
     now = snap.computed_at
     return SummaryOut(
         generated_at=now,
@@ -80,8 +98,8 @@ def summary(
 
 
 @router.get("/budget", response_model=BudgetOut)
-def budget(db: DbSession, rules: Rules, presets: PresetsDep) -> BudgetOut:
-    snap = current_snapshot(db, rules, presets)
+def budget(request: Request, db: DbSession, rules: Rules, presets: PresetsDep) -> BudgetOut:
+    snap = current_snapshot(db, rules, presets, user_active_at(request))
     return BudgetOut(
         computed_at=snap.computed_at,
         usd_left_total=snap.usd_left_total,

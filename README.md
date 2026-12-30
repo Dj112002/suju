@@ -93,7 +93,19 @@ More detail: [`backend/README.md`](backend/README.md) and [`desktop/README.md`](
 
 ## Privacy and security
 
-- Local only: the server binds to `127.0.0.1` and checks the Host and Origin of every request.
+- **Stored locally, but not offline.** Everything SuJu records stays in `~/.suju/` on your Mac, and the
+  dashboard server binds to `127.0.0.1` and checks the Host and Origin of every request. Some features do
+  connect to the internet:
+
+  | Feature | Connects to | What is sent |
+  |---|---|---|
+  | Claude Code tracking | nothing | reads the usage numbers in `~/.claude/projects/*.jsonl` on your Mac |
+  | Proxy (optional, `python -m app.proxy`) | `api.anthropic.com`, `api.openai.com` | your own app's requests, forwarded unchanged (prompts included, because the provider needs them), with your API key. SuJu keeps only model, token counts, cost and time; never prompt or response text, keys or headers |
+  | Reconcile (optional) | Anthropic Admin API (`/v1/organizations/analytics/cost` and `/usage`), OpenAI organization API (`/v1/organization/costs` and `/usage/completions`) | your Admin API key and the date range. The replies are daily totals only |
+  | Password reset email (optional) | `smtp.gmail.com:465` | your email address and the reset code |
+  | Estimator, dashboard, pet | nothing | all worked out on your Mac |
 - The pet reads data with a **read-only token** in `~/.suju/pet_token` (mode 600, accepted from
-  this computer only). It can read the summary and settings but never change anything.
+  this computer only). It can read the summary and settings but never change them. Its one write is
+  `POST /api/pet/activity`: "the user is at the keyboard now" (a time, kept in memory, no keystrokes),
+  so the dashboard's mood counts typing as activity exactly like the pet does.
 - Admin API keys and the Gmail app password live in the **macOS Keychain**, never in files.
